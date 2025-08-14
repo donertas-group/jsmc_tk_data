@@ -1,0 +1,535 @@
+---
+title: "Killifish Gut Microbiome Diversity Analysis"
+author: "Generated Analysis"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    theme: bootstrap
+    toc: true
+    toc_float: true
+    code_folding: hide
+    fig_width: 12
+    fig_height: 8
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE, fig.width = 12, fig.height = 8)
+
+# Load required libraries
+library(tidyverse)
+library(vegan)
+library(plotly)
+library(DT)
+library(knitr)
+library(viridis)
+library(RColorBrewer)
+```
+
+# Introduction
+
+This report presents a comprehensive diversity analysis of killifish gut microbiome samples, following best practices for microbiome data analysis. Due to significant differences in sequencing depth across samples (18x difference), we perform rarefaction to normalize sequencing effort before calculating diversity metrics.
+
+**Analysis includes:**
+- Rarefaction curve analysis
+- Alpha diversity metrics (richness, Shannon, Simpson, evenness)
+- Beta diversity analysis with ordination (PCoA)
+- Statistical testing (PERMANOVA)
+- Age group comparisons
+
+```{r load-data}
+# Load data
+abundance_species <- read_tsv("../results/metagenomics/abundance_table_species.tsv")
+metadata <- read_csv("../data/raw/sample_metadata.csv")
+
+# Prepare abundance matrix (species x samples)
+abundance_matrix <- abundance_species %>%
+  select(-total) %>%
+  column_to_rownames("tax") %>%
+  as.matrix()
+
+# Check sample totals
+sample_totals <- colSums(abundance_matrix)
+cat("Sample read totals:\n")
+print(sample_totals)
+cat("\nMin/Max ratio:", round(max(sample_totals)/min(sample_totals), 1), "\n")
+```
+
+## Dataset Overview
+
+```{r dataset-overview}
+# Remove samples with very low counts (< 100 total reads)
+abundance_filtered <- abundance_matrix[, sample_totals >= 100]
+
+# Prepare metadata for retained samples
+sample_names <- colnames(abundance_filtered)
+sample_numbers <- as.numeric(str_extract(sample_names, "\\d+"))
+metadata_filtered <- metadata %>%
+  filter(barcode %in% sample_numbers) %>%
+  arrange(barcode) %>%
+  mutate(sample_id = paste0("killifish_sample_", sprintf("%02d", barcode)))
+
+# Ensure sample order matches
+abundance_filtered <- abundance_filtered[, metadata_filtered$sample_id]
+
+# Dataset summary
+summary_table <- data.frame(
+  Metric = c("Total species", "Total samples", "Samples after filtering", 
+             "Min reads per sample", "Max reads per sample", "Samples retained"),
+  Value = c(nrow(abundance_matrix), ncol(abundance_matrix), ncol(abundance_filtered),
+            min(sample_totals), max(sample_totals), paste(ncol(abundance_filtered), "of", ncol(abundance_matrix)))
+)
+
+kable(summary_table, caption = "Dataset Summary")
+```
+
+# Rarefaction Analysis
+
+## Rarefaction Curves
+
+Rarefaction curves show species accumulation with increasing sequencing depth. These curves help us determine an appropriate rarefaction depth and assess whether samples have been sequenced to sufficient depth.
+
+```{r rarefaction-curves}
+# Calculate rarefaction curves
+rarefaction_data <- list()
+max_depth <- min(colSums(abundance_filtered))
+
+for(i in 1:ncol(abundance_filtered)) {
+  sample_name <- colnames(abundance_filtered)[i]
+  
+  # Calculate rarefaction curve using step size
+  step_size <- max(1, round(max_depth / 50))  # ~50 points per curve
+  rare_result <- rarecurve(t(abundance_filtered[,i]), step = step_size, 
+                          sample = max_depth, label = FALSE)
+  
+  # Extract data points
+  depths <- as.numeric(names(rare_result[[1]]))
+  species_counts <- as.numeric(rare_result[[1]])
+  
+  rare_df <- data.frame(
+    sample = sample_name,
+    depth = depths,
+    species = species_counts
+  )
+  
+  rarefaction_data[[i]] <- rare_df
+}
+
+# Combine rarefaction data
+rarefaction_combined <- bind_rows(rarefaction_data) %>%
+  left_join(metadata_filtered %>% select(sample_id, sample, sample_type, age_group, group), 
+            by = c("sample" = "sample_id"))
+
+# Plot rarefaction curves
+p_rarefaction <- ggplot(rarefaction_combined, aes(x = depth, y = species, color = sample)) +
+  geom_line(size = 1, alpha = 0.8) +
+  geom_vline(xintercept = round(max_depth * 0.9), linetype = "dashed", color = "red") +
+  annotate("text", x = round(max_depth * 0.9), y = max(rarefaction_combined$species) * 0.9,
+           label = paste("Rarefaction depth\n(", round(max_depth * 0.9), " reads)"), 
+           hjust = -0.1, color = "red", size = 3) +
+  facet_wrap(~sample_type, scales = "free") +
+  scale_color_viridis_d() +
+  theme_minimal() +
+  labs(title = "Rarefaction Curves by Sample",
+       subtitle = "Red line shows chosen rarefaction depth (90% of minimum sample depth)",
+       x = "Sequencing Depth (number of reads)",
+       y = "Number of Species Observed",
+       color = "Sample") +
+  theme(legend.position = "right")
+
+ggplotly(p_rarefaction)
+```
+
+## Rarefaction Depth Selection
+
+```{r rarefaction-depth}
+# Determine rarefaction depth (90% of minimum)
+min_depth <- min(colSums(abundance_filtered))
+rarefaction_depth <- round(min_depth * 0.9)
+
+depth_info <- data.frame(
+  Parameter = c("Minimum sample depth", "Rarefaction depth (90%)", "Samples retained"),
+  Value = c(min_depth, rarefaction_depth, ncol(abundance_filtered))
+)
+
+kable(depth_info, caption = "Rarefaction Parameters")
+
+cat("Rarefaction depth set to:", rarefaction_depth, "reads per sample\n")
+```
+
+# Data Rarefaction
+
+```{r rarefy-data}
+# Transpose for vegan (samples x species)
+abundance_t <- t(abundance_filtered)
+
+# Rarefy to even depth
+set.seed(42)  # For reproducibility
+abundance_rarefied <- rrarefy(abundance_t, sample = rarefaction_depth)
+
+# Remove species that are absent after rarefaction
+abundance_rarefied <- abundance_rarefied[, colSums(abundance_rarefied) > 0]
+
+# Show before/after comparison
+comparison_table <- data.frame(
+  Dataset = c("Before rarefaction", "After rarefaction"),
+  Samples = c(nrow(abundance_t), nrow(abundance_rarefied)),
+  Species = c(ncol(abundance_t), ncol(abundance_rarefied)),
+  `Total reads` = c(sum(abundance_t), sum(abundance_rarefied)),
+  `Reads per sample` = c("Variable", rarefaction_depth)
+)
+
+kable(comparison_table, caption = "Dataset Comparison: Before vs After Rarefaction")
+```
+
+# Alpha Diversity Analysis
+
+Alpha diversity measures the diversity within individual samples. We calculate multiple metrics to capture different aspects of diversity.
+
+```{r alpha-diversity}
+# Calculate alpha diversity metrics
+alpha_diversity <- data.frame(
+  sample_id = rownames(abundance_rarefied),
+  observed = apply(abundance_rarefied, 1, function(x) sum(x > 0)),  # Species richness
+  shannon = diversity(abundance_rarefied, index = "shannon"),       # Shannon diversity
+  simpson = diversity(abundance_rarefied, index = "simpson"),       # Simpson diversity
+  invsimpson = diversity(abundance_rarefied, index = "invsimpson")  # Inverse Simpson
+)
+
+# Calculate evenness (Shannon / log(Richness))
+alpha_diversity$evenness <- alpha_diversity$shannon / log(alpha_diversity$observed)
+
+# Add metadata
+alpha_diversity <- alpha_diversity %>%
+  left_join(metadata_filtered %>% select(sample_id, sample, sample_type, age_group, group), 
+            by = "sample_id")
+
+# Display interactive table
+datatable(alpha_diversity %>% 
+            select(sample, sample_type, age_group, observed, shannon, simpson, evenness) %>%
+            mutate(across(where(is.numeric), ~round(., 3))),
+          caption = "Alpha Diversity Metrics by Sample",
+          options = list(scrollX = TRUE, pageLength = 10)) %>%
+  formatRound(columns = c("observed", "shannon", "simpson", "evenness"), digits = 3)
+```
+
+## Alpha Diversity by Age Group
+
+```{r alpha-by-age}
+# Filter for gut samples only
+gut_alpha <- alpha_diversity %>% filter(sample_type == "gut")
+
+if(nrow(gut_alpha) > 0) {
+  # Summary statistics
+  alpha_summary <- gut_alpha %>%
+    group_by(age_group) %>%
+    summarise(
+      n_samples = n(),
+      mean_shannon = round(mean(shannon, na.rm = TRUE), 3),
+      sd_shannon = round(sd(shannon, na.rm = TRUE), 3),
+      mean_richness = round(mean(observed, na.rm = TRUE), 1),
+      sd_richness = round(sd(observed, na.rm = TRUE), 1),
+      mean_evenness = round(mean(evenness, na.rm = TRUE), 3),
+      sd_evenness = round(sd(evenness, na.rm = TRUE), 3),
+      .groups = "drop"
+    )
+  
+  kable(alpha_summary, 
+        caption = "Alpha Diversity Summary by Age Group",
+        col.names = c("Age Group", "N", "Shannon (mean)", "Shannon (SD)", 
+                      "Richness (mean)", "Richness (SD)", "Evenness (mean)", "Evenness (SD)"))
+}
+```
+
+### Shannon Diversity
+
+```{r shannon-plot}
+if(nrow(gut_alpha) > 0) {
+  p_shannon <- ggplot(gut_alpha, aes(x = age_group, y = shannon, fill = age_group)) +
+    geom_boxplot(alpha = 0.7, width = 0.6) +
+    geom_jitter(aes(color = group, text = paste("Sample:", sample, 
+                                               "<br>Shannon:", round(shannon, 3),
+                                               "<br>Group:", group)), 
+                width = 0.2, size = 3) +
+    scale_fill_manual(values = c("young" = "#2E8B57", "old" = "#CD853F")) +
+    scale_color_viridis_d() +
+    theme_minimal() +
+    labs(title = "Shannon Diversity Index by Age Group",
+         subtitle = "Higher values indicate greater diversity",
+         x = "Age Group", y = "Shannon Diversity Index",
+         fill = "Age Group", color = "Student Group") +
+    theme(legend.position = "bottom")
+  
+  ggplotly(p_shannon, tooltip = "text")
+}
+```
+
+### Species Richness
+
+```{r richness-plot}
+if(nrow(gut_alpha) > 0) {
+  p_richness <- ggplot(gut_alpha, aes(x = age_group, y = observed, fill = age_group)) +
+    geom_boxplot(alpha = 0.7, width = 0.6) +
+    geom_jitter(aes(color = group, text = paste("Sample:", sample, 
+                                               "<br>Species count:", observed,
+                                               "<br>Group:", group)), 
+                width = 0.2, size = 3) +
+    scale_fill_manual(values = c("young" = "#2E8B57", "old" = "#CD853F")) +
+    scale_color_viridis_d() +
+    theme_minimal() +
+    labs(title = "Species Richness by Age Group",
+         subtitle = "Total number of species observed per sample",
+         x = "Age Group", y = "Number of Species Observed",
+         fill = "Age Group", color = "Student Group") +
+    theme(legend.position = "bottom")
+  
+  ggplotly(p_richness, tooltip = "text")
+}
+```
+
+### Evenness
+
+```{r evenness-plot}
+if(nrow(gut_alpha) > 0) {
+  p_evenness <- ggplot(gut_alpha, aes(x = age_group, y = evenness, fill = age_group)) +
+    geom_boxplot(alpha = 0.7, width = 0.6) +
+    geom_jitter(aes(color = group, text = paste("Sample:", sample, 
+                                               "<br>Evenness:", round(evenness, 3),
+                                               "<br>Group:", group)), 
+                width = 0.2, size = 3) +
+    scale_fill_manual(values = c("young" = "#2E8B57", "old" = "#CD853F")) +
+    scale_color_viridis_d() +
+    theme_minimal() +
+    labs(title = "Evenness by Age Group",
+         subtitle = "How evenly species abundances are distributed (0-1 scale)",
+         x = "Age Group", y = "Evenness (Shannon/log(Richness))",
+         fill = "Age Group", color = "Student Group") +
+    theme(legend.position = "bottom")
+  
+  ggplotly(p_evenness, tooltip = "text")
+}
+```
+
+### Combined Alpha Diversity Metrics
+
+```{r alpha-combined}
+if(nrow(gut_alpha) > 0) {
+  # Reshape data for combined plot
+  alpha_long <- gut_alpha %>%
+    select(sample, age_group, group, shannon, observed, evenness) %>%
+    pivot_longer(cols = c(shannon, observed, evenness), 
+                 names_to = "metric", values_to = "value") %>%
+    mutate(metric = case_when(
+      metric == "shannon" ~ "Shannon Diversity",
+      metric == "observed" ~ "Species Richness",
+      metric == "evenness" ~ "Evenness"
+    ))
+  
+  p_alpha_combined <- ggplot(alpha_long, aes(x = age_group, y = value, fill = age_group)) +
+    geom_boxplot(alpha = 0.7) +
+    geom_jitter(aes(color = group), width = 0.2, size = 2) +
+    facet_wrap(~metric, scales = "free_y", ncol = 3) +
+    scale_fill_manual(values = c("young" = "#2E8B57", "old" = "#CD853F")) +
+    scale_color_viridis_d() +
+    theme_minimal() +
+    theme(legend.position = "bottom") +
+    labs(title = "Alpha Diversity Metrics by Age Group",
+         x = "Age Group", y = "Diversity Value",
+         fill = "Age Group", color = "Student Group")
+  
+  ggplotly(p_alpha_combined)
+}
+```
+
+# Beta Diversity Analysis
+
+Beta diversity measures differences in community composition between samples. We use distance-based approaches and ordination to visualize patterns.
+
+```{r beta-diversity}
+# Calculate distance matrices
+dist_bray <- vegdist(abundance_rarefied, method = "bray")
+dist_jaccard <- vegdist(abundance_rarefied, method = "jaccard", binary = TRUE)
+
+# Principal Coordinates Analysis (PCoA)
+pcoa_bray <- cmdscale(dist_bray, eig = TRUE, k = 2)
+pcoa_jaccard <- cmdscale(dist_jaccard, eig = TRUE, k = 2)
+
+# Calculate explained variance
+pcoa_bray_var <- round(pcoa_bray$eig[1:2] / sum(pcoa_bray$eig) * 100, 1)
+pcoa_jaccard_var <- round(pcoa_jaccard$eig[1:2] / sum(pcoa_jaccard$eig) * 100, 1)
+
+cat("PCoA Explained Variance:\n")
+cat("Bray-Curtis: PC1 =", pcoa_bray_var[1], "%, PC2 =", pcoa_bray_var[2], "%\n")
+cat("Jaccard: PC1 =", pcoa_jaccard_var[1], "%, PC2 =", pcoa_jaccard_var[2], "%\n")
+```
+
+## PCoA - Bray-Curtis Dissimilarity
+
+```{r pcoa-bray}
+# Create PCoA data frame
+pcoa_bray_df <- data.frame(
+  sample_id = rownames(abundance_rarefied),
+  PC1 = pcoa_bray$points[,1],
+  PC2 = pcoa_bray$points[,2]
+) %>%
+  left_join(metadata_filtered %>% select(sample_id, sample, sample_type, age_group, group), 
+            by = "sample_id")
+
+# Plot PCoA - Bray-Curtis
+p_pcoa_bray <- ggplot(pcoa_bray_df, aes(x = PC1, y = PC2, color = age_group, shape = sample_type)) +
+  geom_point(size = 4, alpha = 0.8,
+             aes(text = paste("Sample:", sample,
+                             "<br>Sample type:", sample_type,
+                             "<br>Age group:", ifelse(is.na(age_group), "Control", age_group),
+                             "<br>Student group:", ifelse(is.na(group), "N/A", group)))) +
+  scale_color_manual(values = c("young" = "#2E8B57", "old" = "#CD853F"), na.value = "gray50") +
+  scale_shape_manual(values = c("gut" = 16, "water" = 17, "blank" = 15)) +
+  theme_minimal() +
+  labs(title = "PCoA - Bray-Curtis Dissimilarity",
+       subtitle = "Quantitative differences in species composition",
+       x = paste0("PC1 (", pcoa_bray_var[1], "%)"),
+       y = paste0("PC2 (", pcoa_bray_var[2], "%)"),
+       color = "Age Group", shape = "Sample Type") +
+  theme(legend.position = "bottom")
+
+ggplotly(p_pcoa_bray, tooltip = "text")
+```
+
+## PCoA - Jaccard Dissimilarity
+
+```{r pcoa-jaccard}
+# Create PCoA data frame
+pcoa_jaccard_df <- data.frame(
+  sample_id = rownames(abundance_rarefied),
+  PC1 = pcoa_jaccard$points[,1],
+  PC2 = pcoa_jaccard$points[,2]
+) %>%
+  left_join(metadata_filtered %>% select(sample_id, sample, sample_type, age_group, group), 
+            by = "sample_id")
+
+# Plot PCoA - Jaccard
+p_pcoa_jaccard <- ggplot(pcoa_jaccard_df, aes(x = PC1, y = PC2, color = age_group, shape = sample_type)) +
+  geom_point(size = 4, alpha = 0.8,
+             aes(text = paste("Sample:", sample,
+                             "<br>Sample type:", sample_type,
+                             "<br>Age group:", ifelse(is.na(age_group), "Control", age_group),
+                             "<br>Student group:", ifelse(is.na(group), "N/A", group)))) +
+  scale_color_manual(values = c("young" = "#2E8B57", "old" = "#CD853F"), na.value = "gray50") +
+  scale_shape_manual(values = c("gut" = 16, "water" = 17, "blank" = 15)) +
+  theme_minimal() +
+  labs(title = "PCoA - Jaccard Dissimilarity",
+       subtitle = "Presence/absence differences in species composition",
+       x = paste0("PC1 (", pcoa_jaccard_var[1], "%)"),
+       y = paste0("PC2 (", pcoa_jaccard_var[2], "%)"),
+       color = "Age Group", shape = "Sample Type") +
+  theme(legend.position = "bottom")
+
+ggplotly(p_pcoa_jaccard, tooltip = "text")
+```
+
+# Statistical Testing
+
+## PERMANOVA Analysis
+
+PERMANOVA (Permutational Multivariate Analysis of Variance) tests whether microbial communities differ significantly between groups.
+
+```{r permanova}
+# Test for age group effect (gut samples only)
+gut_samples <- metadata_filtered %>% filter(sample_type == "gut") %>% pull(sample_id)
+abundance_gut <- abundance_rarefied[rownames(abundance_rarefied) %in% gut_samples, ]
+metadata_gut <- metadata_filtered %>% filter(sample_type == "gut")
+
+if(nrow(abundance_gut) > 2 && length(unique(metadata_gut$age_group)) > 1) {
+  # Calculate distances for gut samples
+  dist_bray_gut <- vegdist(abundance_gut, method = "bray")
+  
+  # PERMANOVA test
+  permanova_result <- adonis2(dist_bray_gut ~ age_group, data = metadata_gut, permutations = 999)
+  
+  # Convert to data frame for display
+  permanova_df <- data.frame(
+    Factor = rownames(permanova_result),
+    Df = permanova_result$Df,
+    SumOfSqs = round(permanova_result$SumOfSqs, 4),
+    R2 = round(permanova_result$R2, 4),
+    F_statistic = round(permanova_result$F, 4),
+    P_value = permanova_result$`Pr(>F)`
+  )
+  
+  kable(permanova_df, 
+        caption = "PERMANOVA Results: Age Group Effect on Microbial Community Structure",
+        col.names = c("Factor", "Df", "Sum of Squares", "R²", "F", "P-value"))
+  
+  # Interpretation
+  p_val <- permanova_result$`Pr(>F)`[1]
+  r2_val <- permanova_result$R2[1]
+  
+  cat("\n**Interpretation:**\n")
+  if(!is.na(p_val)) {
+    if(p_val < 0.001) {
+      cat("- **Highly significant** difference in microbial community structure between age groups (P < 0.001)\n")
+    } else if(p_val < 0.01) {
+      cat("- **Significant** difference in microbial community structure between age groups (P < 0.01)\n")
+    } else if(p_val < 0.05) {
+      cat("- **Significant** difference in microbial community structure between age groups (P < 0.05)\n")
+    } else {
+      cat("- **No significant** difference in microbial community structure between age groups (P ≥ 0.05)\n")
+    }
+    cat("- Age group explains", round(r2_val * 100, 1), "% of the variance in community structure\n")
+  }
+} else {
+  cat("Insufficient data for PERMANOVA analysis (need >2 samples with >1 age group)\n")
+}
+```
+
+# Summary and Conclusions
+
+## Key Findings
+
+```{r summary}
+if(nrow(gut_alpha) > 0) {
+  # Calculate differences between age groups
+  young_shannon <- gut_alpha %>% filter(age_group == "young") %>% pull(shannon)
+  old_shannon <- gut_alpha %>% filter(age_group == "old") %>% pull(shannon)
+  
+  young_richness <- gut_alpha %>% filter(age_group == "young") %>% pull(observed)
+  old_richness <- gut_alpha %>% filter(age_group == "old") %>% pull(observed)
+  
+  summary_findings <- data.frame(
+    Metric = c("Shannon Diversity (Young)", "Shannon Diversity (Old)", 
+               "Species Richness (Young)", "Species Richness (Old)",
+               "Total Species (Rarefied)", "Rarefaction Depth"),
+    Value = c(
+      ifelse(length(young_shannon) > 0, paste(round(mean(young_shannon), 2), "±", round(sd(young_shannon), 2)), "N/A"),
+      ifelse(length(old_shannon) > 0, paste(round(mean(old_shannon), 2), "±", round(sd(old_shannon), 2)), "N/A"),
+      ifelse(length(young_richness) > 0, paste(round(mean(young_richness), 1), "±", round(sd(young_richness), 1)), "N/A"),
+      ifelse(length(old_richness) > 0, paste(round(mean(old_richness), 1), "±", round(sd(old_richness), 1)), "N/A"),
+      ncol(abundance_rarefied),
+      rarefaction_depth
+    )
+  )
+  
+  kable(summary_findings, caption = "Summary of Key Diversity Metrics (Mean ± SD)")
+}
+```
+
+## Methodology Notes
+
+**Rarefaction:** All samples were rarefied to `r rarefaction_depth` reads per sample (90% of minimum sample depth) to account for differences in sequencing depth.
+
+**Distance Metrics:**
+- **Bray-Curtis:** Quantitative metric considering species abundances
+- **Jaccard:** Qualitative metric based on species presence/absence
+
+**Alpha Diversity Metrics:**
+- **Observed:** Simple species richness (number of species)
+- **Shannon:** Accounts for both richness and evenness
+- **Simpson:** Probability that two randomly selected individuals are different species
+- **Evenness:** How evenly distributed the species abundances are
+
+**Statistical Testing:** PERMANOVA was used to test for significant differences in community structure between age groups, with 999 permutations for robust P-values.
+
+---
+
+**Analysis completed on:** `r Sys.Date()`  
+**Total processing time:** `r round(Sys.time() - Sys.time(), 2)` seconds  
+**R version:** `r R.version.string`

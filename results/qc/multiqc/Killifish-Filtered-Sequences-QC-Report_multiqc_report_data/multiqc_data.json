@@ -1,0 +1,1548 @@
+{
+    "report_data_sources": {
+        "NanoStat": {
+            "all_sections": {
+                "barcode05": "/data/results/qc/nanoplot/barcode05/barcode05_NanoStats.txt",
+                "barcode02": "/data/results/qc/nanoplot/barcode02/barcode02_NanoStats.txt",
+                "barcode03": "/data/results/qc/nanoplot/barcode03/barcode03_NanoStats.txt",
+                "barcode04": "/data/results/qc/nanoplot/barcode04/barcode04_NanoStats.txt",
+                "barcode08": "/data/results/qc/nanoplot/barcode08/barcode08_NanoStats.txt",
+                "barcode01": "/data/results/qc/nanoplot/barcode01/barcode01_NanoStats.txt",
+                "barcode06": "/data/results/qc/nanoplot/barcode06/barcode06_NanoStats.txt",
+                "barcode07": "/data/results/qc/nanoplot/barcode07/barcode07_NanoStats.txt"
+            }
+        }
+    },
+    "report_general_stats_data": [],
+    "report_general_stats_headers": [],
+    "report_multiqc_command": "/usr/local/bin/multiqc --outdir /data/results/qc/multiqc --title Killifish Filtered Sequences QC Report --force /data/results/qc/nanoplot/",
+    "report_plot_data": {
+        "nanostat_fastq_stats_table": {
+            "id": "nanostat_fastq_stats_table",
+            "anchor": "nanostat_fastq_stats_table",
+            "plot_type": "violin",
+            "layout": {
+                "autosize": true,
+                "colorway": [
+                    "#7cb5ec",
+                    "#434348",
+                    "#90ed7d",
+                    "#f7a35c",
+                    "#8085e9",
+                    "#f15c80",
+                    "#e4d354",
+                    "#2b908f",
+                    "#f45b5b",
+                    "#91e8e1"
+                ],
+                "font": {
+                    "family": "'Lucida Grande', 'Open Sans', verdana, arial, sans-serif"
+                },
+                "height": 500,
+                "hoverlabel": {
+                    "namelength": -1
+                },
+                "margin": {
+                    "b": 40,
+                    "l": 60,
+                    "pad": 0,
+                    "r": 15,
+                    "t": 50
+                },
+                "modebar": {
+                    "activecolor": "rgba(0, 0, 0, 1)",
+                    "bgcolor": "rgba(0, 0, 0, 0)",
+                    "color": "rgba(0, 0, 0, 0.5)"
+                },
+                "paper_bgcolor": "white",
+                "plot_bgcolor": "white",
+                "showlegend": false,
+                "title": {
+                    "font": {
+                        "size": 20
+                    },
+                    "text": "NanoStat fastq",
+                    "x": 0.5,
+                    "xanchor": "center"
+                },
+                "xaxis": {
+                    "automargin": false,
+                    "color": "rgba(0,0,0,0.3)",
+                    "gridcolor": "rgba(0,0,0,0.1)",
+                    "tickfont": {
+                        "color": "rgba(0,0,0,0.5)",
+                        "size": 9
+                    },
+                    "zerolinecolor": "rgba(0,0,0,0.1)"
+                },
+                "yaxis": {
+                    "automargin": true,
+                    "color": "rgba(0,0,0,0.3)",
+                    "gridcolor": "rgba(0,0,0,0.1)",
+                    "tickfont": {
+                        "color": "rgba(0,0,0,0.5)",
+                        "size": 9
+                    },
+                    "zerolinecolor": "rgba(0,0,0,0.1)"
+                },
+                "violingap": 0,
+                "grid": {
+                    "columns": 1,
+                    "roworder": "top to bottom",
+                    "ygap": 0.4
+                }
+            },
+            "datasets": [
+                {
+                    "plot_id": "nanostat_fastq_stats_table",
+                    "label": "1",
+                    "uid": "nanostat_fastq_stats_table",
+                    "dconfig": {
+                        "ylab": "",
+                        "title": "NanoStat fastq<br><sup>8 samples</sup>"
+                    },
+                    "layout": {
+                        "title": {
+                            "text": "NanoStat fastq<br><sup>8 samples</sup>"
+                        },
+                        "xaxis": {
+                            "hoverformat": null,
+                            "ticksuffix": "",
+                            "title": {
+                                "text": null
+                            },
+                            "rangemode": "normal",
+                            "autorangeoptions": {
+                                "clipmin": null,
+                                "clipmax": null,
+                                "minallowed": null,
+                                "maxallowed": null
+                            }
+                        },
+                        "yaxis": {
+                            "hoverformat": null,
+                            "ticksuffix": "",
+                            "title": {
+                                "text": ""
+                            },
+                            "rangemode": "normal",
+                            "autorangeoptions": {
+                                "clipmin": null,
+                                "clipmax": null,
+                                "minallowed": null,
+                                "maxallowed": null
+                            }
+                        }
+                    },
+                    "trace_params": {
+                        "hovertemplate": "<b>%{text}</b>: %{x}<extra></extra>",
+                        "orientation": "h",
+                        "box": {
+                            "visible": true
+                        },
+                        "meanline": {
+                            "visible": true
+                        },
+                        "fillcolor": "#b5b5b5",
+                        "line": {
+                            "width": 2,
+                            "color": "#b5b5b5"
+                        },
+                        "opacity": 0.5,
+                        "points": false,
+                        "hoveron": "points"
+                    },
+                    "pct_range": {
+                        "xaxis": {
+                            "min": 0,
+                            "max": 100
+                        },
+                        "yaxis": {
+                            "min": 0,
+                            "max": 100
+                        }
+                    },
+                    "n_samples": 8,
+                    "metrics": [
+                        "nanostat-Median_read_length_fastq",
+                        "nanostat-Mean_read_length_fastq",
+                        "nanostat-Read_length_N50_fastq",
+                        "nanostat-Median_read_quality_fastq",
+                        "nanostat-Mean_read_quality_fastq",
+                        "nanostat-Number_of_reads_fastq",
+                        "nanostat-Total_bases_fastq"
+                    ],
+                    "header_by_metric": {
+                        "nanostat-Median_read_length_fastq": {
+                            "title": "Median length",
+                            "description": "Median read length (bp)",
+                            "suffix": " bp",
+                            "dmin": 0,
+                            "dmax": 427.8,
+                            "hidden": false,
+                            "xaxis": {
+                                "ticksuffix": " bp",
+                                "tickvals": null,
+                                "range": [
+                                    -2.1390000000000002,
+                                    429.949695
+                                ]
+                            },
+                            "show_only_outliers": false,
+                            "show_points": true,
+                            "namespace": "NanoStat",
+                            "color": null,
+                            "hoverformat": ".2f"
+                        },
+                        "nanostat-Mean_read_length_fastq": {
+                            "title": "Mean length",
+                            "description": "Mean read length (bp)",
+                            "suffix": " bp",
+                            "dmin": 0,
+                            "dmax": 427.8,
+                            "hidden": true,
+                            "xaxis": {
+                                "ticksuffix": " bp",
+                                "tickvals": null,
+                                "range": [
+                                    -2.1390000000000002,
+                                    429.949695
+                                ]
+                            },
+                            "show_only_outliers": false,
+                            "show_points": true,
+                            "namespace": "NanoStat",
+                            "color": null,
+                            "hoverformat": ".2f"
+                        },
+                        "nanostat-Read_length_N50_fastq": {
+                            "title": "Read N50",
+                            "description": "Read length N50",
+                            "suffix": " bp",
+                            "dmin": 0,
+                            "dmax": 662.0,
+                            "hidden": false,
+                            "xaxis": {
+                                "ticksuffix": " bp",
+                                "tickvals": null,
+                                "range": [
+                                    -3.31,
+                                    665.32655
+                                ]
+                            },
+                            "show_only_outliers": false,
+                            "show_points": true,
+                            "namespace": "NanoStat",
+                            "color": null,
+                            "hoverformat": ".2f"
+                        },
+                        "nanostat-Median_read_quality_fastq": {
+                            "title": "Median Qual",
+                            "description": "Median read quality (Phred scale)",
+                            "suffix": "",
+                            "dmin": 0,
+                            "dmax": 8.2,
+                            "hidden": false,
+                            "xaxis": {
+                                "ticksuffix": null,
+                                "tickvals": null,
+                                "range": [
+                                    -0.040999999999999995,
+                                    8.241204999999999
+                                ]
+                            },
+                            "show_only_outliers": false,
+                            "show_points": true,
+                            "namespace": "NanoStat",
+                            "color": null,
+                            "hoverformat": ".2f"
+                        },
+                        "nanostat-Mean_read_quality_fastq": {
+                            "title": "Mean Qual",
+                            "description": "Mean read quality (Phred scale)",
+                            "suffix": "",
+                            "dmin": 0,
+                            "dmax": 8.2,
+                            "hidden": true,
+                            "xaxis": {
+                                "ticksuffix": null,
+                                "tickvals": null,
+                                "range": [
+                                    -0.040999999999999995,
+                                    8.241204999999999
+                                ]
+                            },
+                            "show_only_outliers": false,
+                            "show_points": true,
+                            "namespace": "NanoStat",
+                            "color": null,
+                            "hoverformat": ".2f"
+                        },
+                        "nanostat-Number_of_reads_fastq": {
+                            "title": "# Reads (K)",
+                            "description": "Number of reads (thousands)",
+                            "suffix": " K",
+                            "dmin": 0.0,
+                            "dmax": 89.101,
+                            "hidden": false,
+                            "xaxis": {
+                                "ticksuffix": " K",
+                                "tickvals": null,
+                                "range": [
+                                    -0.445505,
+                                    89.548732525
+                                ]
+                            },
+                            "show_only_outliers": false,
+                            "show_points": true,
+                            "namespace": "NanoStat",
+                            "color": null,
+                            "hoverformat": ".2f"
+                        },
+                        "nanostat-Total_bases_fastq": {
+                            "title": "Total Bases (Mb)",
+                            "description": "Total bases (millions)",
+                            "suffix": " Mb",
+                            "dmin": 0.0,
+                            "dmax": 32.215771,
+                            "hidden": false,
+                            "xaxis": {
+                                "ticksuffix": " Mb",
+                                "tickvals": null,
+                                "range": [
+                                    -0.161078855,
+                                    32.377655249274994
+                                ]
+                            },
+                            "show_only_outliers": false,
+                            "show_points": true,
+                            "namespace": "NanoStat",
+                            "color": null,
+                            "hoverformat": ".2f"
+                        }
+                    },
+                    "violin_value_by_sample_by_metric": {
+                        "nanostat-Median_read_length_fastq": {
+                            "barcode05": 180.0,
+                            "barcode02": 175.0,
+                            "barcode03": 215.0,
+                            "barcode04": 177.0,
+                            "barcode08": 201.0,
+                            "barcode01": 179.0,
+                            "barcode06": 226.0,
+                            "barcode07": 205.0
+                        },
+                        "nanostat-Mean_read_length_fastq": {
+                            "barcode05": 209.0,
+                            "barcode02": 192.8,
+                            "barcode03": 361.6,
+                            "barcode04": 205.5,
+                            "barcode08": 205.2,
+                            "barcode01": 195.6,
+                            "barcode06": 427.8,
+                            "barcode07": 206.7
+                        },
+                        "nanostat-Read_length_N50_fastq": {
+                            "barcode05": 198.0,
+                            "barcode02": 187.0,
+                            "barcode03": 369.0,
+                            "barcode04": 188.0,
+                            "barcode08": 213.0,
+                            "barcode01": 185.0,
+                            "barcode06": 662.0,
+                            "barcode07": 221.0
+                        },
+                        "nanostat-Median_read_quality_fastq": {
+                            "barcode05": 7.4,
+                            "barcode02": 7.5,
+                            "barcode03": 8.1,
+                            "barcode04": 7.3,
+                            "barcode08": 7.8,
+                            "barcode01": 7.2,
+                            "barcode06": 8.1,
+                            "barcode07": 7.6
+                        },
+                        "nanostat-Mean_read_quality_fastq": {
+                            "barcode05": 7.4,
+                            "barcode02": 7.4,
+                            "barcode03": 8.1,
+                            "barcode04": 7.3,
+                            "barcode08": 7.8,
+                            "barcode01": 7.2,
+                            "barcode06": 8.2,
+                            "barcode07": 7.6
+                        },
+                        "nanostat-Number_of_reads_fastq": {
+                            "barcode05": 10.782,
+                            "barcode02": 14.458,
+                            "barcode03": 89.101,
+                            "barcode04": 11.022,
+                            "barcode08": 36.29,
+                            "barcode01": 13.951,
+                            "barcode06": 27.883,
+                            "barcode07": 44.284
+                        },
+                        "nanostat-Total_bases_fastq": {
+                            "barcode05": 2.253294,
+                            "barcode02": 2.7872719999999997,
+                            "barcode03": 32.215771,
+                            "barcode04": 2.2647999999999997,
+                            "barcode08": 7.44736,
+                            "barcode01": 2.728646,
+                            "barcode06": 11.928497,
+                            "barcode07": 9.152082
+                        }
+                    },
+                    "scatter_value_by_sample_by_metric": {
+                        "nanostat-Median_read_length_fastq": {},
+                        "nanostat-Mean_read_length_fastq": {},
+                        "nanostat-Read_length_N50_fastq": {},
+                        "nanostat-Median_read_quality_fastq": {},
+                        "nanostat-Mean_read_quality_fastq": {},
+                        "nanostat-Number_of_reads_fastq": {},
+                        "nanostat-Total_bases_fastq": {}
+                    },
+                    "all_samples": [
+                        "barcode01",
+                        "barcode02",
+                        "barcode03",
+                        "barcode04",
+                        "barcode05",
+                        "barcode06",
+                        "barcode07",
+                        "barcode08"
+                    ],
+                    "scatter_trace_params": {
+                        "mode": "markers",
+                        "marker": {
+                            "size": 4,
+                            "color": "#0b79e6"
+                        },
+                        "showlegend": false,
+                        "hovertemplate": "<b>%{text}</b>: %{x}<extra></extra>",
+                        "hoverlabel": {
+                            "bgcolor": "white"
+                        }
+                    }
+                }
+            ],
+            "pconfig": {
+                "id": "nanostat_fastq_stats_table",
+                "title": "NanoStat fastq",
+                "anchor": null,
+                "table_title": null,
+                "height": null,
+                "width": null,
+                "square": false,
+                "logswitch": false,
+                "logswitch_active": false,
+                "logswitch_label": "Log10",
+                "cpswitch": true,
+                "cpswitch_c_active": true,
+                "cpswitch_counts_label": "Counts",
+                "cpswitch_percent_label": "Percentages",
+                "xLog": null,
+                "yLog": null,
+                "xlog": false,
+                "ylog": false,
+                "data_labels": [],
+                "xTitle": null,
+                "yTitle": null,
+                "xlab": null,
+                "ylab": null,
+                "xsuffix": null,
+                "ysuffix": null,
+                "tt_suffix": null,
+                "xLabFormat": null,
+                "yLabFormat": null,
+                "xLabelFormat": null,
+                "yLabelFormat": null,
+                "xlab_format": null,
+                "ylab_format": null,
+                "tt_label": null,
+                "xDecimals": null,
+                "yDecimals": null,
+                "decimalPlaces": null,
+                "x_decimals": null,
+                "y_decimals": null,
+                "tt_decimals": null,
+                "xmin": null,
+                "xmax": null,
+                "ymin": null,
+                "ymax": null,
+                "xFloor": null,
+                "xCeiling": null,
+                "yFloor": null,
+                "yCeiling": null,
+                "x_clipmin": null,
+                "x_clipmax": null,
+                "y_clipmin": null,
+                "y_clipmax": null,
+                "save_data_file": true,
+                "showlegend": null,
+                "xMinRange": null,
+                "yMinRange": null,
+                "x_minrange": null,
+                "y_minrange": null,
+                "xPlotBands": null,
+                "yPlotBands": null,
+                "xPlotLines": null,
+                "yPlotLines": null,
+                "x_bands": null,
+                "y_bands": null,
+                "x_lines": null,
+                "y_lines": null
+            },
+            "add_log_tab": false,
+            "add_pct_tab": false,
+            "l_active": false,
+            "p_active": false,
+            "pct_axis_update": {
+                "ticksuffix": "%",
+                "hoverformat": ".1f"
+            },
+            "axis_controlled_by_switches": [],
+            "square": false,
+            "flat": false,
+            "defer_render": false,
+            "violin_height": 70,
+            "extra_height": 63,
+            "no_violin": false,
+            "show_table": true,
+            "show_table_by_default": true,
+            "n_samples": 8,
+            "main_table_dt": {
+                "id": "nanostat_fastq_stats_table",
+                "anchor": "nanostat_fastq_stats_table_table",
+                "pconfig": {
+                    "id": "nanostat_fastq_stats_table",
+                    "title": "NanoStat fastq",
+                    "anchor": null,
+                    "table_title": null,
+                    "height": null,
+                    "width": null,
+                    "square": false,
+                    "logswitch": false,
+                    "logswitch_active": false,
+                    "logswitch_label": "Log10",
+                    "cpswitch": true,
+                    "cpswitch_c_active": true,
+                    "cpswitch_counts_label": "Counts",
+                    "cpswitch_percent_label": "Percentages",
+                    "xLog": null,
+                    "yLog": null,
+                    "xlog": false,
+                    "ylog": false,
+                    "data_labels": [],
+                    "xTitle": null,
+                    "yTitle": null,
+                    "xlab": null,
+                    "ylab": null,
+                    "xsuffix": null,
+                    "ysuffix": null,
+                    "tt_suffix": null,
+                    "xLabFormat": null,
+                    "yLabFormat": null,
+                    "xLabelFormat": null,
+                    "yLabelFormat": null,
+                    "xlab_format": null,
+                    "ylab_format": null,
+                    "tt_label": null,
+                    "xDecimals": null,
+                    "yDecimals": null,
+                    "decimalPlaces": null,
+                    "x_decimals": null,
+                    "y_decimals": null,
+                    "tt_decimals": null,
+                    "xmin": null,
+                    "xmax": null,
+                    "ymin": null,
+                    "ymax": null,
+                    "xFloor": null,
+                    "xCeiling": null,
+                    "yFloor": null,
+                    "yCeiling": null,
+                    "x_clipmin": null,
+                    "x_clipmax": null,
+                    "y_clipmin": null,
+                    "y_clipmax": null,
+                    "save_data_file": true,
+                    "showlegend": null,
+                    "xMinRange": null,
+                    "yMinRange": null,
+                    "x_minrange": null,
+                    "y_minrange": null,
+                    "xPlotBands": null,
+                    "yPlotBands": null,
+                    "xPlotLines": null,
+                    "yPlotLines": null,
+                    "x_bands": null,
+                    "y_bands": null,
+                    "x_lines": null,
+                    "y_lines": null,
+                    "namespace": "NanoStat",
+                    "save_file": false,
+                    "raw_data_fn": null,
+                    "defaultsort": null,
+                    "sortRows": true,
+                    "sort_rows": true,
+                    "only_defined_headers": true,
+                    "col1_header": "Sample Name",
+                    "no_beeswarm": false,
+                    "no_violin": false,
+                    "scale": "GnBu",
+                    "min": null
+                },
+                "sections": [
+                    {
+                        "column_by_key": {
+                            "Median read length_fastq": {
+                                "rid": "nanostat-Median_read_length_fastq",
+                                "title": "Median length",
+                                "description": "Median read length (bp)",
+                                "scale": "BuPu",
+                                "hidden": false,
+                                "placement": 1000.0,
+                                "namespace": "NanoStat",
+                                "color": null,
+                                "max": null,
+                                "dmax": 427.8,
+                                "min": null,
+                                "dmin": 0,
+                                "ceiling": null,
+                                "floor": null,
+                                "minrange": null,
+                                "shared_key": "nucleotides",
+                                "tt_decimals": null,
+                                "suffix": " bp",
+                                "cond_formatting_colours": [
+                                    {
+                                        "blue": "#337ab7"
+                                    },
+                                    {
+                                        "lbue": "#5bc0de"
+                                    },
+                                    {
+                                        "pass": "#5cb85c"
+                                    },
+                                    {
+                                        "warn": "#f0ad4e"
+                                    },
+                                    {
+                                        "fail": "#d9534f"
+                                    }
+                                ],
+                                "cond_formatting_rules": {},
+                                "bgcols": {},
+                                "bars_zero_centrepoint": false
+                            },
+                            "Mean read length_fastq": {
+                                "rid": "nanostat-Mean_read_length_fastq",
+                                "title": "Mean length",
+                                "description": "Mean read length (bp)",
+                                "scale": "Purples",
+                                "hidden": true,
+                                "placement": 1000.0,
+                                "namespace": "NanoStat",
+                                "color": null,
+                                "max": null,
+                                "dmax": 427.8,
+                                "min": null,
+                                "dmin": 0,
+                                "ceiling": null,
+                                "floor": null,
+                                "minrange": null,
+                                "shared_key": "nucleotides",
+                                "tt_decimals": null,
+                                "suffix": " bp",
+                                "cond_formatting_colours": [
+                                    {
+                                        "blue": "#337ab7"
+                                    },
+                                    {
+                                        "lbue": "#5bc0de"
+                                    },
+                                    {
+                                        "pass": "#5cb85c"
+                                    },
+                                    {
+                                        "warn": "#f0ad4e"
+                                    },
+                                    {
+                                        "fail": "#d9534f"
+                                    }
+                                ],
+                                "cond_formatting_rules": {},
+                                "bgcols": {},
+                                "bars_zero_centrepoint": false
+                            },
+                            "Read length N50_fastq": {
+                                "rid": "nanostat-Read_length_N50_fastq",
+                                "title": "Read N50",
+                                "description": "Read length N50",
+                                "scale": "RdPu",
+                                "hidden": false,
+                                "placement": 1000.0,
+                                "namespace": "NanoStat",
+                                "color": null,
+                                "max": null,
+                                "dmax": 662.0,
+                                "min": null,
+                                "dmin": 0,
+                                "ceiling": null,
+                                "floor": null,
+                                "minrange": null,
+                                "shared_key": null,
+                                "tt_decimals": null,
+                                "suffix": " bp",
+                                "cond_formatting_colours": [
+                                    {
+                                        "blue": "#337ab7"
+                                    },
+                                    {
+                                        "lbue": "#5bc0de"
+                                    },
+                                    {
+                                        "pass": "#5cb85c"
+                                    },
+                                    {
+                                        "warn": "#f0ad4e"
+                                    },
+                                    {
+                                        "fail": "#d9534f"
+                                    }
+                                ],
+                                "cond_formatting_rules": {},
+                                "bgcols": {},
+                                "bars_zero_centrepoint": false
+                            },
+                            "Median read quality_fastq": {
+                                "rid": "nanostat-Median_read_quality_fastq",
+                                "title": "Median Qual",
+                                "description": "Median read quality (Phred scale)",
+                                "scale": "RdYlGn",
+                                "hidden": false,
+                                "placement": 1000.0,
+                                "namespace": "NanoStat",
+                                "color": null,
+                                "max": null,
+                                "dmax": 8.2,
+                                "min": null,
+                                "dmin": 0,
+                                "ceiling": null,
+                                "floor": null,
+                                "minrange": null,
+                                "shared_key": "phred_score",
+                                "tt_decimals": null,
+                                "suffix": null,
+                                "cond_formatting_colours": [
+                                    {
+                                        "blue": "#337ab7"
+                                    },
+                                    {
+                                        "lbue": "#5bc0de"
+                                    },
+                                    {
+                                        "pass": "#5cb85c"
+                                    },
+                                    {
+                                        "warn": "#f0ad4e"
+                                    },
+                                    {
+                                        "fail": "#d9534f"
+                                    }
+                                ],
+                                "cond_formatting_rules": {},
+                                "bgcols": {},
+                                "bars_zero_centrepoint": false
+                            },
+                            "Mean read quality_fastq": {
+                                "rid": "nanostat-Mean_read_quality_fastq",
+                                "title": "Mean Qual",
+                                "description": "Mean read quality (Phred scale)",
+                                "scale": "PiYG",
+                                "hidden": true,
+                                "placement": 1000.0,
+                                "namespace": "NanoStat",
+                                "color": null,
+                                "max": null,
+                                "dmax": 8.2,
+                                "min": null,
+                                "dmin": 0,
+                                "ceiling": null,
+                                "floor": null,
+                                "minrange": null,
+                                "shared_key": "phred_score",
+                                "tt_decimals": null,
+                                "suffix": null,
+                                "cond_formatting_colours": [
+                                    {
+                                        "blue": "#337ab7"
+                                    },
+                                    {
+                                        "lbue": "#5bc0de"
+                                    },
+                                    {
+                                        "pass": "#5cb85c"
+                                    },
+                                    {
+                                        "warn": "#f0ad4e"
+                                    },
+                                    {
+                                        "fail": "#d9534f"
+                                    }
+                                ],
+                                "cond_formatting_rules": {},
+                                "bgcols": {},
+                                "bars_zero_centrepoint": false
+                            },
+                            "Number of reads_fastq": {
+                                "rid": "nanostat-Number_of_reads_fastq",
+                                "title": "# Reads (K)",
+                                "description": "Number of reads (thousands)",
+                                "scale": "YlGn",
+                                "hidden": false,
+                                "placement": 1000.0,
+                                "namespace": "NanoStat",
+                                "color": null,
+                                "max": null,
+                                "dmax": 89.101,
+                                "min": 0.0,
+                                "dmin": 0.0,
+                                "ceiling": null,
+                                "floor": null,
+                                "minrange": null,
+                                "shared_key": "long_read_count",
+                                "tt_decimals": null,
+                                "suffix": " K",
+                                "cond_formatting_colours": [
+                                    {
+                                        "blue": "#337ab7"
+                                    },
+                                    {
+                                        "lbue": "#5bc0de"
+                                    },
+                                    {
+                                        "pass": "#5cb85c"
+                                    },
+                                    {
+                                        "warn": "#f0ad4e"
+                                    },
+                                    {
+                                        "fail": "#d9534f"
+                                    }
+                                ],
+                                "cond_formatting_rules": {},
+                                "bgcols": {},
+                                "bars_zero_centrepoint": false
+                            },
+                            "Total bases_fastq": {
+                                "rid": "nanostat-Total_bases_fastq",
+                                "title": "Total Bases (Mb)",
+                                "description": "Total bases (millions)",
+                                "scale": "BrBG",
+                                "hidden": false,
+                                "placement": 1000.0,
+                                "namespace": "NanoStat",
+                                "color": null,
+                                "max": null,
+                                "dmax": 32.215771,
+                                "min": 0.0,
+                                "dmin": 0.0,
+                                "ceiling": null,
+                                "floor": null,
+                                "minrange": null,
+                                "shared_key": "base_count",
+                                "tt_decimals": null,
+                                "suffix": " Mb",
+                                "cond_formatting_colours": [
+                                    {
+                                        "blue": "#337ab7"
+                                    },
+                                    {
+                                        "lbue": "#5bc0de"
+                                    },
+                                    {
+                                        "pass": "#5cb85c"
+                                    },
+                                    {
+                                        "warn": "#f0ad4e"
+                                    },
+                                    {
+                                        "fail": "#d9534f"
+                                    }
+                                ],
+                                "cond_formatting_rules": {},
+                                "bgcols": {},
+                                "bars_zero_centrepoint": false
+                            }
+                        },
+                        "rows_by_sgroup": {
+                            "barcode05": [
+                                {
+                                    "sample": "barcode05",
+                                    "raw_data": {
+                                        "Mean read length_fastq": 209.0,
+                                        "Mean read quality_fastq": 7.4,
+                                        "Median read length_fastq": 180.0,
+                                        "Median read quality_fastq": 7.4,
+                                        "Number of reads_fastq": 10.782,
+                                        "Read length N50_fastq": 198.0,
+                                        "Total bases_fastq": 2.253294
+                                    },
+                                    "formatted_data": {
+                                        "Mean read length_fastq": "209",
+                                        "Mean read quality_fastq": "7.4",
+                                        "Median read length_fastq": "180",
+                                        "Median read quality_fastq": "7.4",
+                                        "Number of reads_fastq": "10.8",
+                                        "Read length N50_fastq": "198",
+                                        "Total bases_fastq": "2.3"
+                                    }
+                                }
+                            ],
+                            "barcode02": [
+                                {
+                                    "sample": "barcode02",
+                                    "raw_data": {
+                                        "Mean read length_fastq": 192.8,
+                                        "Mean read quality_fastq": 7.4,
+                                        "Median read length_fastq": 175.0,
+                                        "Median read quality_fastq": 7.5,
+                                        "Number of reads_fastq": 14.458,
+                                        "Read length N50_fastq": 187.0,
+                                        "Total bases_fastq": 2.7872719999999997
+                                    },
+                                    "formatted_data": {
+                                        "Mean read length_fastq": "193",
+                                        "Mean read quality_fastq": "7.4",
+                                        "Median read length_fastq": "175",
+                                        "Median read quality_fastq": "7.5",
+                                        "Number of reads_fastq": "14.5",
+                                        "Read length N50_fastq": "187",
+                                        "Total bases_fastq": "2.8"
+                                    }
+                                }
+                            ],
+                            "barcode03": [
+                                {
+                                    "sample": "barcode03",
+                                    "raw_data": {
+                                        "Mean read length_fastq": 361.6,
+                                        "Mean read quality_fastq": 8.1,
+                                        "Median read length_fastq": 215.0,
+                                        "Median read quality_fastq": 8.1,
+                                        "Number of reads_fastq": 89.101,
+                                        "Read length N50_fastq": 369.0,
+                                        "Total bases_fastq": 32.215771
+                                    },
+                                    "formatted_data": {
+                                        "Mean read length_fastq": "362",
+                                        "Mean read quality_fastq": "8.1",
+                                        "Median read length_fastq": "215",
+                                        "Median read quality_fastq": "8.1",
+                                        "Number of reads_fastq": "89.1",
+                                        "Read length N50_fastq": "369",
+                                        "Total bases_fastq": "32.2"
+                                    }
+                                }
+                            ],
+                            "barcode04": [
+                                {
+                                    "sample": "barcode04",
+                                    "raw_data": {
+                                        "Mean read length_fastq": 205.5,
+                                        "Mean read quality_fastq": 7.3,
+                                        "Median read length_fastq": 177.0,
+                                        "Median read quality_fastq": 7.3,
+                                        "Number of reads_fastq": 11.022,
+                                        "Read length N50_fastq": 188.0,
+                                        "Total bases_fastq": 2.2647999999999997
+                                    },
+                                    "formatted_data": {
+                                        "Mean read length_fastq": "206",
+                                        "Mean read quality_fastq": "7.3",
+                                        "Median read length_fastq": "177",
+                                        "Median read quality_fastq": "7.3",
+                                        "Number of reads_fastq": "11.0",
+                                        "Read length N50_fastq": "188",
+                                        "Total bases_fastq": "2.3"
+                                    }
+                                }
+                            ],
+                            "barcode08": [
+                                {
+                                    "sample": "barcode08",
+                                    "raw_data": {
+                                        "Mean read length_fastq": 205.2,
+                                        "Mean read quality_fastq": 7.8,
+                                        "Median read length_fastq": 201.0,
+                                        "Median read quality_fastq": 7.8,
+                                        "Number of reads_fastq": 36.29,
+                                        "Read length N50_fastq": 213.0,
+                                        "Total bases_fastq": 7.44736
+                                    },
+                                    "formatted_data": {
+                                        "Mean read length_fastq": "205",
+                                        "Mean read quality_fastq": "7.8",
+                                        "Median read length_fastq": "201",
+                                        "Median read quality_fastq": "7.8",
+                                        "Number of reads_fastq": "36.3",
+                                        "Read length N50_fastq": "213",
+                                        "Total bases_fastq": "7.4"
+                                    }
+                                }
+                            ],
+                            "barcode01": [
+                                {
+                                    "sample": "barcode01",
+                                    "raw_data": {
+                                        "Mean read length_fastq": 195.6,
+                                        "Mean read quality_fastq": 7.2,
+                                        "Median read length_fastq": 179.0,
+                                        "Median read quality_fastq": 7.2,
+                                        "Number of reads_fastq": 13.951,
+                                        "Read length N50_fastq": 185.0,
+                                        "Total bases_fastq": 2.728646
+                                    },
+                                    "formatted_data": {
+                                        "Mean read length_fastq": "196",
+                                        "Mean read quality_fastq": "7.2",
+                                        "Median read length_fastq": "179",
+                                        "Median read quality_fastq": "7.2",
+                                        "Number of reads_fastq": "14.0",
+                                        "Read length N50_fastq": "185",
+                                        "Total bases_fastq": "2.7"
+                                    }
+                                }
+                            ],
+                            "barcode06": [
+                                {
+                                    "sample": "barcode06",
+                                    "raw_data": {
+                                        "Mean read length_fastq": 427.8,
+                                        "Mean read quality_fastq": 8.2,
+                                        "Median read length_fastq": 226.0,
+                                        "Median read quality_fastq": 8.1,
+                                        "Number of reads_fastq": 27.883,
+                                        "Read length N50_fastq": 662.0,
+                                        "Total bases_fastq": 11.928497
+                                    },
+                                    "formatted_data": {
+                                        "Mean read length_fastq": "428",
+                                        "Mean read quality_fastq": "8.2",
+                                        "Median read length_fastq": "226",
+                                        "Median read quality_fastq": "8.1",
+                                        "Number of reads_fastq": "27.9",
+                                        "Read length N50_fastq": "662",
+                                        "Total bases_fastq": "11.9"
+                                    }
+                                }
+                            ],
+                            "barcode07": [
+                                {
+                                    "sample": "barcode07",
+                                    "raw_data": {
+                                        "Mean read length_fastq": 206.7,
+                                        "Mean read quality_fastq": 7.6,
+                                        "Median read length_fastq": 205.0,
+                                        "Median read quality_fastq": 7.6,
+                                        "Number of reads_fastq": 44.284,
+                                        "Read length N50_fastq": 221.0,
+                                        "Total bases_fastq": 9.152082
+                                    },
+                                    "formatted_data": {
+                                        "Mean read length_fastq": "207",
+                                        "Mean read quality_fastq": "7.6",
+                                        "Median read length_fastq": "205",
+                                        "Median read quality_fastq": "7.6",
+                                        "Number of reads_fastq": "44.3",
+                                        "Read length N50_fastq": "221",
+                                        "Total bases_fastq": "9.2"
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ],
+                "headers_in_order": {
+                    "1000.0": [
+                        [
+                            0,
+                            "Median read length_fastq"
+                        ],
+                        [
+                            0,
+                            "Mean read length_fastq"
+                        ],
+                        [
+                            0,
+                            "Read length N50_fastq"
+                        ],
+                        [
+                            0,
+                            "Median read quality_fastq"
+                        ],
+                        [
+                            0,
+                            "Mean read quality_fastq"
+                        ],
+                        [
+                            0,
+                            "Number of reads_fastq"
+                        ],
+                        [
+                            0,
+                            "Total bases_fastq"
+                        ]
+                    ]
+                }
+            }
+        },
+        "nanostat_quality_dist": {
+            "id": "nanostat_quality_dist",
+            "anchor": "nanostat_quality_dist",
+            "plot_type": "bar_graph",
+            "layout": {
+                "autosize": true,
+                "colorway": [
+                    "#7cb5ec",
+                    "#434348",
+                    "#90ed7d",
+                    "#f7a35c",
+                    "#8085e9",
+                    "#f15c80",
+                    "#e4d354",
+                    "#2b908f",
+                    "#f45b5b",
+                    "#91e8e1"
+                ],
+                "font": {
+                    "family": "'Lucida Grande', 'Open Sans', verdana, arial, sans-serif"
+                },
+                "height": 380,
+                "hoverlabel": {
+                    "namelength": -1,
+                    "bgcolor": "rgba(255, 255, 255, 0.8)",
+                    "font": {
+                        "color": "black"
+                    }
+                },
+                "margin": {
+                    "b": 65,
+                    "l": 60,
+                    "pad": 5,
+                    "r": 15,
+                    "t": 50
+                },
+                "modebar": {
+                    "activecolor": "rgba(0, 0, 0, 1)",
+                    "bgcolor": "rgba(0, 0, 0, 0)",
+                    "color": "rgba(0, 0, 0, 0.5)"
+                },
+                "paper_bgcolor": "white",
+                "plot_bgcolor": "white",
+                "showlegend": true,
+                "title": {
+                    "font": {
+                        "size": 20
+                    },
+                    "text": "NanoStat: Reads by quality",
+                    "x": 0.5,
+                    "xanchor": "center"
+                },
+                "xaxis": {
+                    "automargin": true,
+                    "color": "rgba(0,0,0,0.3)",
+                    "gridcolor": "rgba(0,0,0,0.05)",
+                    "tickfont": {
+                        "color": "rgba(0,0,0,1)",
+                        "size": 10
+                    },
+                    "zerolinecolor": "rgba(0,0,0,0.05)"
+                },
+                "yaxis": {
+                    "automargin": true,
+                    "color": "rgba(0,0,0,0.3)",
+                    "gridcolor": "rgba(0,0,0,0.05)",
+                    "tickfont": {
+                        "color": "rgba(0,0,0,1)",
+                        "size": 10
+                    },
+                    "zerolinecolor": "rgba(0,0,0,0.05)",
+                    "showgrid": false,
+                    "categoryorder": "trace",
+                    "type": "category"
+                },
+                "barmode": "relative",
+                "bargroupgap": 0,
+                "bargap": 0.2,
+                "legend": {
+                    "tracegroupgap": 0,
+                    "traceorder": "normal"
+                },
+                "hovermode": "y unified"
+            },
+            "datasets": [
+                {
+                    "plot_id": "nanostat_quality_dist",
+                    "label": "1",
+                    "uid": "nanostat_quality_dist",
+                    "dconfig": {
+                        "title": "NanoStat: Reads by quality<br><sup>8 samples</sup>"
+                    },
+                    "layout": {
+                        "title": {
+                            "text": "NanoStat: Reads by quality<br><sup>8 samples</sup>"
+                        },
+                        "xaxis": {
+                            "title": {
+                                "text": "# Reads"
+                            },
+                            "hoverformat": ",.2f",
+                            "ticksuffix": "",
+                            "autorangeoptions": {
+                                "minallowed": 0,
+                                "maxallowed": 89101.0
+                            }
+                        },
+                        "yaxis": {
+                            "title": null,
+                            "hoverformat": null,
+                            "ticksuffix": ""
+                        },
+                        "showlegend": true
+                    },
+                    "trace_params": {
+                        "hovertemplate": "<b></b>%{meta}: <b>%{x}</b><extra></extra>",
+                        "orientation": "h",
+                        "marker": {
+                            "line": {
+                                "width": 0
+                            }
+                        },
+                        "textposition": "inside",
+                        "insidetextanchor": "start"
+                    },
+                    "pct_range": {
+                        "xaxis": {
+                            "min": 0,
+                            "max": 100
+                        },
+                        "yaxis": {
+                            "min": 0,
+                            "max": 100
+                        }
+                    },
+                    "n_samples": 8,
+                    "cats": [
+                        {
+                            "name": "Reads Q15-20",
+                            "color": "256,256,191",
+                            "data": [
+                                3.0,
+                                7.0,
+                                1.0,
+                                0.0,
+                                1.0,
+                                5.0,
+                                0.0,
+                                0.0
+                            ],
+                            "data_pct": [
+                                0.008266740148801324,
+                                0.015807063499232228,
+                                0.003586414661263135,
+                                0.0,
+                                0.009072763563781528,
+                                0.0056116092973142835,
+                                0.0,
+                                0.0
+                            ]
+                        },
+                        {
+                            "name": "Reads Q10-15",
+                            "color": "253,191,111",
+                            "data": [
+                                1298.0,
+                                1528.0,
+                                4231.0,
+                                203.0,
+                                210.0,
+                                10349.0,
+                                339.0,
+                                227.0
+                            ],
+                            "data_pct": [
+                                3.576742904381372,
+                                3.450456146689549,
+                                15.174120431804324,
+                                1.8827675755889446,
+                                1.905280348394121,
+                                11.614908923581105,
+                                2.344722644902476,
+                                1.6271235036914917
+                            ]
+                        },
+                        {
+                            "name": "Reads <Q10",
+                            "color": "234,89,58",
+                            "data": [
+                                34989.0,
+                                42749.0,
+                                23651.0,
+                                10579.0,
+                                10811.0,
+                                78747.0,
+                                14119.0,
+                                13724.0
+                            ],
+                            "data_pct": [
+                                96.41499035546983,
+                                96.53373678981121,
+                                84.82229315353442,
+                                98.11723242441106,
+                                98.0856468880421,
+                                88.37947946712158,
+                                97.65527735509752,
+                                98.3728764963085
+                            ]
+                        }
+                    ],
+                    "samples": [
+                        "barcode08",
+                        "barcode07",
+                        "barcode06",
+                        "barcode05",
+                        "barcode04",
+                        "barcode03",
+                        "barcode02",
+                        "barcode01"
+                    ]
+                }
+            ],
+            "pconfig": {
+                "id": "nanostat_quality_dist",
+                "title": "NanoStat: Reads by quality",
+                "anchor": null,
+                "table_title": null,
+                "height": null,
+                "width": null,
+                "square": false,
+                "logswitch": false,
+                "logswitch_active": false,
+                "logswitch_label": "Log10",
+                "cpswitch": true,
+                "cpswitch_c_active": true,
+                "cpswitch_counts_label": "Number of Reads",
+                "cpswitch_percent_label": "Percentages",
+                "xLog": null,
+                "yLog": null,
+                "xlog": false,
+                "ylog": false,
+                "data_labels": [],
+                "xTitle": null,
+                "yTitle": null,
+                "xlab": null,
+                "ylab": "# Reads",
+                "xsuffix": null,
+                "ysuffix": null,
+                "tt_suffix": null,
+                "xLabFormat": null,
+                "yLabFormat": null,
+                "xLabelFormat": null,
+                "yLabelFormat": null,
+                "xlab_format": null,
+                "ylab_format": null,
+                "tt_label": null,
+                "xDecimals": null,
+                "yDecimals": null,
+                "decimalPlaces": null,
+                "x_decimals": null,
+                "y_decimals": null,
+                "tt_decimals": null,
+                "xmin": null,
+                "xmax": null,
+                "ymin": null,
+                "ymax": null,
+                "xFloor": null,
+                "xCeiling": null,
+                "yFloor": null,
+                "yCeiling": null,
+                "x_clipmin": null,
+                "x_clipmax": null,
+                "y_clipmin": null,
+                "y_clipmax": null,
+                "save_data_file": true,
+                "showlegend": null,
+                "xMinRange": null,
+                "yMinRange": null,
+                "x_minrange": null,
+                "y_minrange": null,
+                "xPlotBands": null,
+                "yPlotBands": null,
+                "xPlotLines": null,
+                "yPlotLines": null,
+                "x_bands": null,
+                "y_bands": null,
+                "x_lines": null,
+                "y_lines": null
+            },
+            "add_log_tab": false,
+            "add_pct_tab": true,
+            "l_active": false,
+            "p_active": false,
+            "pct_axis_update": {
+                "ticksuffix": "%",
+                "hoverformat": ".1f"
+            },
+            "axis_controlled_by_switches": [
+                "xaxis"
+            ],
+            "square": false,
+            "flat": false,
+            "defer_render": false
+        }
+    },
+    "report_saved_raw_data": {
+        "multiqc_nanostat": {
+            "barcode05": {
+                "Mean read length_fastq": 209.0,
+                "Mean read quality_fastq": 7.4,
+                "Median read length_fastq": 180.0,
+                "Median read quality_fastq": 7.4,
+                "Number of reads_fastq": 10782.0,
+                "Read length N50_fastq": 198.0,
+                "STDEV read length_fastq": 240.6,
+                "Total bases_fastq": 2253294.0,
+                ">Q10_fastq": 203.0,
+                ">Q15_fastq": 0.0,
+                ">Q20_fastq": 0.0,
+                ">Q25_fastq": 0.0,
+                ">Q30_fastq": 0.0
+            },
+            "barcode02": {
+                "Mean read length_fastq": 192.8,
+                "Mean read quality_fastq": 7.4,
+                "Median read length_fastq": 175.0,
+                "Median read quality_fastq": 7.5,
+                "Number of reads_fastq": 14458.0,
+                "Read length N50_fastq": 187.0,
+                "STDEV read length_fastq": 174.5,
+                "Total bases_fastq": 2787272.0,
+                ">Q10_fastq": 339.0,
+                ">Q15_fastq": 0.0,
+                ">Q20_fastq": 0.0,
+                ">Q25_fastq": 0.0,
+                ">Q30_fastq": 0.0
+            },
+            "barcode03": {
+                "Mean read length_fastq": 361.6,
+                "Mean read quality_fastq": 8.1,
+                "Median read length_fastq": 215.0,
+                "Median read quality_fastq": 8.1,
+                "Number of reads_fastq": 89101.0,
+                "Read length N50_fastq": 369.0,
+                "STDEV read length_fastq": 666.8,
+                "Total bases_fastq": 32215771.0,
+                ">Q10_fastq": 10354.0,
+                ">Q15_fastq": 5.0,
+                ">Q20_fastq": 0.0,
+                ">Q25_fastq": 0.0,
+                ">Q30_fastq": 0.0
+            },
+            "barcode04": {
+                "Mean read length_fastq": 205.5,
+                "Mean read quality_fastq": 7.3,
+                "Median read length_fastq": 177.0,
+                "Median read quality_fastq": 7.3,
+                "Number of reads_fastq": 11022.0,
+                "Read length N50_fastq": 188.0,
+                "STDEV read length_fastq": 306.1,
+                "Total bases_fastq": 2264800.0,
+                ">Q10_fastq": 211.0,
+                ">Q15_fastq": 1.0,
+                ">Q20_fastq": 0.0,
+                ">Q25_fastq": 0.0,
+                ">Q30_fastq": 0.0
+            },
+            "barcode08": {
+                "Mean read length_fastq": 205.2,
+                "Mean read quality_fastq": 7.8,
+                "Median read length_fastq": 201.0,
+                "Median read quality_fastq": 7.8,
+                "Number of reads_fastq": 36290.0,
+                "Read length N50_fastq": 213.0,
+                "STDEV read length_fastq": 74.9,
+                "Total bases_fastq": 7447360.0,
+                ">Q10_fastq": 1301.0,
+                ">Q15_fastq": 3.0,
+                ">Q20_fastq": 0.0,
+                ">Q25_fastq": 0.0,
+                ">Q30_fastq": 0.0
+            },
+            "barcode01": {
+                "Mean read length_fastq": 195.6,
+                "Mean read quality_fastq": 7.2,
+                "Median read length_fastq": 179.0,
+                "Median read quality_fastq": 7.2,
+                "Number of reads_fastq": 13951.0,
+                "Read length N50_fastq": 185.0,
+                "STDEV read length_fastq": 155.7,
+                "Total bases_fastq": 2728646.0,
+                ">Q10_fastq": 227.0,
+                ">Q15_fastq": 0.0,
+                ">Q20_fastq": 0.0,
+                ">Q25_fastq": 0.0,
+                ">Q30_fastq": 0.0
+            },
+            "barcode06": {
+                "Mean read length_fastq": 427.8,
+                "Mean read quality_fastq": 8.2,
+                "Median read length_fastq": 226.0,
+                "Median read quality_fastq": 8.1,
+                "Number of reads_fastq": 27883.0,
+                "Read length N50_fastq": 662.0,
+                "STDEV read length_fastq": 698.1,
+                "Total bases_fastq": 11928497.0,
+                ">Q10_fastq": 4232.0,
+                ">Q15_fastq": 1.0,
+                ">Q20_fastq": 0.0,
+                ">Q25_fastq": 0.0,
+                ">Q30_fastq": 0.0
+            },
+            "barcode07": {
+                "Mean read length_fastq": 206.7,
+                "Mean read quality_fastq": 7.6,
+                "Median read length_fastq": 205.0,
+                "Median read quality_fastq": 7.6,
+                "Number of reads_fastq": 44284.0,
+                "Read length N50_fastq": 221.0,
+                "STDEV read length_fastq": 59.7,
+                "Total bases_fastq": 9152082.0,
+                ">Q10_fastq": 1535.0,
+                ">Q15_fastq": 7.0,
+                ">Q20_fastq": 0.0,
+                ">Q25_fastq": 0.0,
+                ">Q30_fastq": 0.0
+            }
+        }
+    },
+    "config_analysis_dir_abs": [
+        "/data/results/qc/nanoplot"
+    ],
+    "config_analysis_dir": [
+        "/data/results/qc/nanoplot/"
+    ],
+    "config_creation_date": "2025-08-13, 22:14 UTC",
+    "config_git_hash": null,
+    "config_intro_text": null,
+    "config_report_comment": null,
+    "config_report_header_info": null,
+    "config_script_path": "/usr/local/lib/python3.12/site-packages/multiqc",
+    "config_short_version": "1.25",
+    "config_subtitle": null,
+    "config_title": "Killifish Filtered Sequences QC Report",
+    "config_version": "1.25",
+    "config_output_dir": "/data/results/qc/multiqc"
+}

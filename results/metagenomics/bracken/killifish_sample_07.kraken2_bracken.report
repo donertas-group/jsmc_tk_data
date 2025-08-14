@@ -1,0 +1,21 @@
+name	taxonomy_id	taxonomy_lvl	kraken_assigned_reads	added_reads	new_est_reads	fraction_total_reads
+Photobacterium leiognathi	553611	S	544	87	631	0.79371
+Escherichia coli	562	S	19	59	78	0.09811
+Francisella halioticida	549298	S	8	0	8	0.01006
+Rheinheimera sp. MM224	3019969	S	1	0	1	0.00126
+Pseudomonas sp.	306	S	1	0	1	0.00126
+Delftia tsuruhatensis	180282	S	6	32	38	0.04780
+Delftia acidovorans	80866	S	1	2	3	0.00377
+Burkholderia ubonensis	101571	S	1	5	6	0.00755
+Paraburkholderia acidiphila	2571747	S	1	0	1	0.00126
+Achromobacter spanius	217203	S	1	1	2	0.00252
+Agrobacterium tumefaciens	358	S	5	1	6	0.00755
+Agrobacterium fabrum	1176649	S	1	0	1	0.00126
+Rhizobium oryzihabitans	2267833	S	1	1	2	0.00252
+Bradyrhizobium sp. SK17	2057741	S	3	1	4	0.00503
+Sphingobium sp. SYK-6	627192	S	1	0	1	0.00126
+Staphylococcus epidermidis	1282	S	2	0	2	0.00252
+Anaerococcus vaginalis	33037	S	1	0	1	0.00126
+Brevibacterium zhoupengii	2898795	S	1	0	1	0.00126
+Cutibacterium acnes	1747	S	1	0	1	0.00126
+Homo sapiens	9606	S	1	0	1	0.00126

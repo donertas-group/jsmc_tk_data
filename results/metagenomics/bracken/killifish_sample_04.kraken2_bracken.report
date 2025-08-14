@@ -1,0 +1,39 @@
+name	taxonomy_id	taxonomy_lvl	kraken_assigned_reads	added_reads	new_est_reads	fraction_total_reads
+Photobacterium leiognathi	553611	S	34	14	48	0.35556
+Vibrio metschnikovii	28172	S	1	1	2	0.01481
+Halomonas sp. BDJS001	2992143	S	1	0	1	0.00741
+Halomonas sp. XH26	2557993	S	1	1	2	0.01481
+Escherichia coli	562	S	2	15	17	0.12593
+Escherichia sp. KS167_9B	2509666	S	1	4	5	0.03704
+Psychrobacter sp. P11G3	1699623	S	3	0	3	0.02222
+Marinobacter sp. AN1	2886046	S	1	0	1	0.00741
+Paracoccus sediminicola	3017783	S	2	2	4	0.02963
+Paracoccus sp. MA	2895796	S	1	0	1	0.00741
+Paracoccus sp. M09	3064531	S	1	0	1	0.00741
+Paracoccus albus	3017784	S	1	0	1	0.00741
+Paracoccus suum	2259340	S	1	0	1	0.00741
+Pseudorhodobacter turbinis	2500533	S	2	0	2	0.01481
+Sulfitobacter pontiacus	60137	S	1	0	1	0.00741
+Sulfitobacter sp. BSw21498	664426	S	1	0	1	0.00741
+Roseovarius tolerans	74031	S	1	0	1	0.00741
+Roseovarius sp. THAF8	2587846	S	1	0	1	0.00741
+Dinoroseobacter shibae	215813	S	1	1	2	0.01481
+Ketogulonicigenium vulgare	92945	S	1	0	1	0.00741
+Agrobacterium tumefaciens	358	S	3	0	3	0.02222
+Agrobacterium salinitolerans	1183413	S	1	0	1	0.00741
+Rhizobium oryzihabitans	2267833	S	1	0	1	0.00741
+Sinorhizobium fredii	380	S	1	0	1	0.00741
+Aminobacter sp. MSH1	374606	S	1	0	1	0.00741
+Aquibium microcysteis	675281	S	1	0	1	0.00741
+Paraburkholderia aromaticivorans	2026199	S	1	1	2	0.01481
+Pseudoduganella umbonata	864828	S	1	0	1	0.00741
+Glutamicibacter arilaitensis	256701	S	5	1	6	0.04444
+Rhodococcus sp. B7740	1564114	S	1	0	1	0.00741
+Streptomyces sp. WMMC500	3015154	S	1	0	1	0.00741
+Halobacillus sp. SSBR10-3	2932257	S	1	0	1	0.00741
+Planococcus maritimus	192421	S	1	0	1	0.00741
+Exiguobacterium aurantiacum	33987	S	1	0	1	0.00741
+Carnobacterium maltaromaticum	2751	S	1	0	1	0.00741
+Tepidiforma flava	3004094	S	1	0	1	0.00741
+Halothece sp. PCC 7418	65093	S	1	0	1	0.00741
+Homo sapiens	9606	S	5	0	5	0.03704

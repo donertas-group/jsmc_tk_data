@@ -1,0 +1,694 @@
+---
+title: "Killifish Gut Microbiome Differential Abundance Analysis"
+author: "Generated Analysis"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    theme: bootstrap
+    toc: true
+    toc_float: true
+    code_folding: hide
+    fig_width: 12
+    fig_height: 8
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE, fig.width = 12, fig_height = 8)
+
+# Load required libraries
+library(tidyverse)
+library(DESeq2)
+library(ALDEx2)
+library(plotly)
+library(DT)
+library(knitr)
+library(viridis)
+library(pheatmap)
+library(RColorBrewer)
+library(ggrepel)
+```
+
+# Introduction
+
+This report identifies bacterial taxa that are differentially abundant between young and old killifish gut microbiomes. We employ multiple statistical approaches to ensure robust findings:
+
+**Statistical Methods:**
+- **DESeq2:** Negative binomial model for count data
+- **ALDEx2:** Compositionally-aware analysis with effect sizes
+- **Wilcoxon rank-sum test:** Non-parametric alternative
+
+**Key Analyses:**
+- Volcano plots showing effect sizes and significance
+- Heatmaps of differentially abundant taxa
+- Boxplots of individual taxa
+- Multiple testing correction (FDR)
+
+```{r load-data}
+# Load data
+abundance_species <- read_tsv("../results/metagenomics/abundance_table_species.tsv")
+metadata <- read_csv("../data/raw/sample_metadata.csv")
+
+# Prepare data for analysis
+abundance_matrix <- abundance_species %>%
+  select(-total) %>%
+  column_to_rownames("tax") %>%
+  as.matrix()
+
+# Filter samples and prepare metadata
+sample_totals <- colSums(abundance_matrix)
+abundance_filtered <- abundance_matrix[, sample_totals >= 100]
+
+sample_names <- colnames(abundance_filtered)
+sample_numbers <- as.numeric(str_extract(sample_names, "\\d+"))
+metadata_filtered <- metadata %>%
+  filter(barcode %in% sample_numbers, sample_type == "gut", !is.na(age_group)) %>%
+  arrange(barcode) %>%
+  mutate(sample_id = paste0("killifish_sample_", sprintf("%02d", barcode)))
+
+# Filter abundance matrix to gut samples only and ensure order matches
+gut_samples <- metadata_filtered$sample_id
+abundance_gut <- abundance_filtered[, colnames(abundance_filtered) %in% gut_samples]
+abundance_gut <- abundance_gut[, metadata_filtered$sample_id]
+
+# Remove taxa with very low abundance (present in <2 samples or <10 total reads)
+taxa_to_keep <- rowSums(abundance_gut > 0) >= 2 & rowSums(abundance_gut) >= 10
+abundance_gut_filtered <- abundance_gut[taxa_to_keep, ]
+
+cat("Dataset for differential abundance analysis:\n")
+cat("Samples:", ncol(abundance_gut_filtered), "\n")
+cat("Taxa:", nrow(abundance_gut_filtered), "\n")
+cat("Young killifish:", sum(metadata_filtered$age_group == "young"), "\n")
+cat("Old killifish:", sum(metadata_filtered$age_group == "old"), "\n")
+```
+
+## Dataset Overview
+
+```{r dataset-overview}
+# Sample information
+sample_info <- metadata_filtered %>%
+  select(sample_id, sample, age_group, group, dna_conc_nanodrop) %>%
+  mutate(total_reads = colSums(abundance_gut_filtered))
+
+datatable(sample_info, 
+          caption = "Samples included in differential abundance analysis",
+          options = list(pageLength = 10)) %>%
+  formatRound(columns = c("dna_conc_nanodrop", "total_reads"), digits = 1)
+
+# Group summary
+group_summary <- metadata_filtered %>%
+  group_by(age_group) %>%
+  summarise(
+    n_samples = n(),
+    mean_reads = round(mean(colSums(abundance_gut_filtered[, sample_id])), 0),
+    sd_reads = round(sd(colSums(abundance_gut_filtered[, sample_id])), 0),
+    .groups = "drop"
+  )
+
+kable(group_summary, 
+      caption = "Sample group summary",
+      col.names = c("Age Group", "N Samples", "Mean Reads", "SD Reads"))
+```
+
+# DESeq2 Analysis
+
+DESeq2 uses a negative binomial generalized linear model to test for differential abundance while controlling for sequencing depth differences.
+
+```{r deseq2-analysis}
+# Prepare data for DESeq2
+# Round to integers (DESeq2 requires integer counts)
+count_matrix <- round(abundance_gut_filtered)
+
+# Create DESeq2 dataset
+coldata <- data.frame(
+  sample_id = metadata_filtered$sample_id,
+  age_group = metadata_filtered$age_group,
+  group = metadata_filtered$group,
+  row.names = metadata_filtered$sample_id
+)
+
+# Ensure factor levels are correct (young as reference)
+coldata$age_group <- factor(coldata$age_group, levels = c("young", "old"))
+
+# Create DESeq2 object
+dds <- DESeqDataSetFromMatrix(countData = count_matrix,
+                              colData = coldata,
+                              design = ~ age_group)
+
+# Filter low abundance taxa
+keep <- rowSums(counts(dds)) >= 10
+dds <- dds[keep,]
+
+# Run DESeq2
+dds <- DESeq(dds)
+
+# Extract results
+res_deseq2 <- results(dds, contrast = c("age_group", "old", "young"))
+res_deseq2 <- res_deseq2[order(res_deseq2$padj),]
+
+# Convert to data frame and add taxonomy
+deseq2_results <- as.data.frame(res_deseq2) %>%
+  rownames_to_column("taxonomy") %>%
+  separate(taxonomy, into = c("domain", "kingdom", "phylum", "class", "order", 
+                             "family", "genus", "species"), sep = ";", remove = FALSE) %>%
+  mutate(
+    genus_clean = str_replace(genus, ".*;", ""),
+    species_clean = str_replace(species, ".*\\s", ""),
+    taxon_name = paste(genus_clean, species_clean),
+    significant = padj < 0.05 & !is.na(padj),
+    direction = case_when(
+      significant & log2FoldChange > 0 ~ "Higher in Old",
+      significant & log2FoldChange < 0 ~ "Higher in Young", 
+      TRUE ~ "Not Significant"
+    )
+  )
+
+# Summary of results
+deseq2_summary <- deseq2_results %>%
+  dplyr::count(direction) %>%
+  mutate(percentage = round(n / sum(n) * 100, 1))
+
+kable(deseq2_summary, 
+      caption = "DESeq2 Results Summary (FDR < 0.05)",
+      col.names = c("Direction", "Count", "Percentage (%)"))
+
+cat("Total taxa tested:", nrow(deseq2_results), "\n")
+cat("Significantly different:", sum(deseq2_results$significant, na.rm = TRUE), "\n")
+```
+
+## DESeq2 Volcano Plot
+
+```{r deseq2-volcano}
+# Create volcano plot
+p_volcano_deseq2 <- deseq2_results %>%
+  filter(!is.na(padj)) %>%
+  ggplot(aes(x = log2FoldChange, y = -log10(padj), color = direction)) +
+  geom_point(alpha = 0.7, size = 2,
+             aes(text = paste("Taxon:", taxon_name,
+                             "<br>Log2 Fold Change:", round(log2FoldChange, 2),
+                             "<br>Adjusted P-value:", format(padj, scientific = TRUE, digits = 3),
+                             "<br>Base Mean:", round(baseMean, 1)))) +
+  geom_hline(yintercept = -log10(0.05), linetype = "dashed", color = "red") +
+  geom_vline(xintercept = c(-1, 1), linetype = "dashed", color = "gray") +
+  scale_color_manual(values = c("Higher in Old" = "#CD853F", 
+                               "Higher in Young" = "#2E8B57",
+                               "Not Significant" = "gray60")) +
+  theme_minimal() +
+  labs(title = "DESeq2 Volcano Plot: Old vs Young Killifish",
+       subtitle = "Red line: FDR = 0.05; Gray lines: 2-fold change",
+       x = "Log2 Fold Change (Old vs Young)",
+       y = "-Log10 (Adjusted P-value)",
+       color = "Differential Abundance") +
+  theme(legend.position = "bottom")
+
+# Add labels for top significant taxa
+top_taxa <- deseq2_results %>%
+  filter(significant, abs(log2FoldChange) > 0.5) %>%
+  slice_min(padj, n = 10)
+
+if(nrow(top_taxa) > 0) {
+  p_volcano_deseq2 <- p_volcano_deseq2 +
+    geom_text_repel(data = top_taxa,
+                    aes(label = taxon_name), 
+                    size = 3, max.overlaps = 10,
+                    box.padding = 0.3, point.padding = 0.3)
+}
+
+ggplotly(p_volcano_deseq2, tooltip = "text")
+```
+
+## Top Differentially Abundant Taxa (DESeq2)
+
+```{r deseq2-top-taxa}
+# Show top significant results
+top_deseq2 <- deseq2_results %>%
+  filter(significant) %>%
+  select(taxon_name, log2FoldChange, baseMean, padj, direction) %>%
+  arrange(padj) %>%
+  head(20)
+
+if(nrow(top_deseq2) > 0) {
+  datatable(top_deseq2, 
+            caption = "Top 20 Differentially Abundant Taxa (DESeq2)",
+            options = list(scrollX = TRUE, pageLength = 10)) %>%
+    formatRound(columns = c("log2FoldChange", "baseMean"), digits = 2) %>%
+    formatSignif(columns = "padj", digits = 3)
+} else {
+  cat("No significantly differential taxa found with DESeq2.\n")
+}
+```
+
+# ALDEx2 Analysis
+
+ALDEx2 accounts for the compositional nature of microbiome data using centered log-ratio (CLR) transformations.
+
+```{r aldex2-analysis}
+# Prepare data for ALDEx2 (needs integer counts)
+aldex_counts <- round(abundance_gut_filtered)
+
+# Run ALDEx2
+set.seed(42)
+aldex_result <- aldex(reads = aldex_counts,
+                      conditions = metadata_filtered$age_group,
+                      test = "t",
+                      effect = TRUE,
+                      denom = "all")
+
+# Check column names
+cat("ALDEx2 result columns:", colnames(aldex_result), "\n")
+
+# Process results
+aldex2_results <- aldex_result %>%
+  rownames_to_column("taxonomy") %>%
+  separate(taxonomy, into = c("domain", "kingdom", "phylum", "class", "order", 
+                             "family", "genus", "species"), sep = ";", remove = FALSE) %>%
+  mutate(
+    genus_clean = str_replace(genus, ".*;", ""),
+    species_clean = str_replace(species, ".*\\s", ""),
+    taxon_name = paste(genus_clean, species_clean),
+    significant = wi.eBH < 0.05,
+    direction = case_when(
+      significant & effect > 0 ~ "Higher in Old",
+      significant & effect < 0 ~ "Higher in Young",
+      TRUE ~ "Not Significant"
+    )
+  ) %>%
+  arrange(wi.eBH)
+
+# Summary of ALDEx2 results
+aldex2_summary <- aldex2_results %>%
+  dplyr::count(direction) %>%
+  mutate(percentage = round(n / sum(n) * 100, 1))
+
+kable(aldex2_summary, 
+      caption = "ALDEx2 Results Summary (FDR < 0.05)",
+      col.names = c("Direction", "Count", "Percentage (%)"))
+
+cat("Total taxa tested:", nrow(aldex2_results), "\n")
+cat("Significantly different:", sum(aldex2_results$significant, na.rm = TRUE), "\n")
+```
+
+## ALDEx2 Effect Plot
+
+```{r aldex2-effect-plot}
+# Create effect plot
+p_effect_aldex2 <- aldex2_results %>%
+  ggplot(aes(x = effect, y = -log10(wi.eBH), color = direction)) +
+  geom_point(alpha = 0.7, size = 2,
+             aes(text = paste("Taxon:", taxon_name,
+                             "<br>Effect Size:", round(effect, 2),
+                             "<br>Adjusted P-value:", format(wi.eBH, scientific = TRUE, digits = 3)))) +
+  geom_hline(yintercept = -log10(0.05), linetype = "dashed", color = "red") +
+  geom_vline(xintercept = c(-0.5, 0.5), linetype = "dashed", color = "gray") +
+  scale_color_manual(values = c("Higher in Old" = "#CD853F", 
+                               "Higher in Young" = "#2E8B57",
+                               "Not Significant" = "gray60")) +
+  theme_minimal() +
+  labs(title = "ALDEx2 Effect Plot: Old vs Young Killifish",
+       subtitle = "Red line: FDR = 0.05; Gray lines: |effect| = 0.5",
+       x = "Effect Size (CLR difference)",
+       y = "-Log10 (Adjusted P-value)",
+       color = "Differential Abundance") +
+  theme(legend.position = "bottom")
+
+# Add labels for top significant taxa
+top_aldex <- aldex2_results %>%
+  filter(significant, abs(effect) > 0.5) %>%
+  slice_min(wi.eBH, n = 10)
+
+if(nrow(top_aldex) > 0) {
+  p_effect_aldex2 <- p_effect_aldex2 +
+    geom_text_repel(data = top_aldex,
+                    aes(label = taxon_name),
+                    size = 3, max.overlaps = 10,
+                    box.padding = 0.3, point.padding = 0.3)
+}
+
+ggplotly(p_effect_aldex2, tooltip = "text")
+```
+
+## Top Differentially Abundant Taxa (ALDEx2)
+
+```{r aldex2-top-taxa}
+# Show top significant results
+top_aldex2 <- aldex2_results %>%
+  filter(significant) %>%
+  select(taxon_name, effect, wi.eBH, direction) %>%
+  arrange(wi.eBH) %>%
+  head(20)
+
+if(nrow(top_aldex2) > 0) {
+  datatable(top_aldex2, 
+            caption = "Top 20 Differentially Abundant Taxa (ALDEx2)",
+            options = list(scrollX = TRUE, pageLength = 10),
+            colnames = c("Taxon", "Effect Size", "Adj. P-value", "Direction")) %>%
+    formatRound(columns = "effect", digits = 3) %>%
+    formatSignif(columns = "wi.eBH", digits = 3)
+} else {
+  cat("No significantly differential taxa found with ALDEx2.\n")
+}
+```
+
+# Wilcoxon Rank-Sum Test
+
+Non-parametric test comparing abundance distributions between groups.
+
+```{r wilcoxon-analysis}
+# Wilcoxon test for each taxon
+wilcoxon_results <- data.frame()
+
+young_samples <- metadata_filtered %>% filter(age_group == "young") %>% pull(sample_id)
+old_samples <- metadata_filtered %>% filter(age_group == "old") %>% pull(sample_id)
+
+if(length(young_samples) > 0 && length(old_samples) > 0) {
+  for(i in 1:nrow(abundance_gut_filtered)) {
+    taxon <- rownames(abundance_gut_filtered)[i]
+    
+    young_values <- abundance_gut_filtered[i, young_samples]
+    old_values <- abundance_gut_filtered[i, old_samples]
+    
+    # Only test if there's variation in at least one group
+    if(var(young_values) > 0 || var(old_values) > 0) {
+      test_result <- wilcox.test(old_values, young_values, exact = FALSE)
+      
+      wilcoxon_results <- rbind(wilcoxon_results, data.frame(
+        taxonomy = taxon,
+        p_value = test_result$p.value,
+        median_young = median(young_values),
+        median_old = median(old_values),
+        stringsAsFactors = FALSE
+      ))
+    }
+  }
+  
+  # Adjust p-values
+  wilcoxon_results$padj <- p.adjust(wilcoxon_results$p_value, method = "BH")
+  
+  # Add taxonomy and effect size
+  wilcoxon_results <- wilcoxon_results %>%
+    separate(taxonomy, into = c("domain", "kingdom", "phylum", "class", "order", 
+                               "family", "genus", "species"), sep = ";", remove = FALSE) %>%
+    mutate(
+      genus_clean = str_replace(genus, ".*;", ""),
+      species_clean = str_replace(species, ".*\\s", ""),
+      taxon_name = paste(genus_clean, species_clean),
+      fold_change = (median_old + 1) / (median_young + 1),
+      log2_fold_change = log2(fold_change),
+      significant = padj < 0.05,
+      direction = case_when(
+        significant & median_old > median_young ~ "Higher in Old",
+        significant & median_old < median_young ~ "Higher in Young",
+        TRUE ~ "Not Significant"
+      )
+    ) %>%
+    arrange(padj)
+  
+  # Summary
+  wilcoxon_summary <- wilcoxon_results %>%
+    dplyr::count(direction) %>%
+    mutate(percentage = round(n / sum(n) * 100, 1))
+  
+  kable(wilcoxon_summary, 
+        caption = "Wilcoxon Test Results Summary (FDR < 0.05)",
+        col.names = c("Direction", "Count", "Percentage (%)"))
+  
+  cat("Total taxa tested:", nrow(wilcoxon_results), "\n")
+  cat("Significantly different:", sum(wilcoxon_results$significant, na.rm = TRUE), "\n")
+}
+```
+
+## Top Differentially Abundant Taxa (Wilcoxon)
+
+```{r wilcoxon-top-taxa}
+if(exists("wilcoxon_results") && nrow(wilcoxon_results) > 0) {
+  top_wilcoxon <- wilcoxon_results %>%
+    filter(significant) %>%
+    select(taxon_name, log2_fold_change, median_young, median_old, padj, direction) %>%
+    arrange(padj) %>%
+    head(20)
+  
+  if(nrow(top_wilcoxon) > 0) {
+    datatable(top_wilcoxon, 
+              caption = "Top 20 Differentially Abundant Taxa (Wilcoxon)",
+              options = list(scrollX = TRUE, pageLength = 10),
+              colnames = c("Taxon", "Log2 FC", "Median Young", "Median Old", "Adj. P-value", "Direction")) %>%
+      formatRound(columns = c("log2_fold_change", "median_young", "median_old"), digits = 2) %>%
+      formatSignif(columns = "padj", digits = 3)
+  } else {
+    cat("No significantly differential taxa found with Wilcoxon test.\n")
+  }
+}
+```
+
+# Method Comparison
+
+```{r method-comparison}
+# Combine significant results from all methods
+if(exists("wilcoxon_results")) {
+  # Get significant taxa from each method
+  deseq2_sig <- deseq2_results %>% filter(significant) %>% pull(taxon_name)
+  aldex2_sig <- aldex2_results %>% filter(significant) %>% pull(taxon_name)
+  wilcoxon_sig <- wilcoxon_results %>% filter(significant) %>% pull(taxon_name)
+  
+  # Create comparison matrix
+  all_sig_taxa <- unique(c(deseq2_sig, aldex2_sig, wilcoxon_sig))
+  
+  if(length(all_sig_taxa) > 0) {
+    comparison_matrix <- data.frame(
+      taxon = all_sig_taxa,
+      DESeq2 = all_sig_taxa %in% deseq2_sig,
+      ALDEx2 = all_sig_taxa %in% aldex2_sig,
+      Wilcoxon = all_sig_taxa %in% wilcoxon_sig
+    ) %>%
+      mutate(
+        n_methods = rowSums(.[2:4]),
+        all_methods = n_methods == 3,
+        two_methods = n_methods >= 2
+      )
+    
+    # Summary table
+    method_summary <- data.frame(
+      Method = c("DESeq2 only", "ALDEx2 only", "Wilcoxon only", 
+                "Any method", "≥2 methods", "All 3 methods"),
+      Count = c(
+        length(deseq2_sig),
+        length(aldex2_sig), 
+        length(wilcoxon_sig),
+        length(all_sig_taxa),
+        sum(comparison_matrix$two_methods),
+        sum(comparison_matrix$all_methods)
+      )
+    )
+    
+    kable(method_summary, caption = "Method Comparison Summary")
+    
+    # Show taxa found by multiple methods
+    multi_method <- comparison_matrix %>%
+      filter(two_methods) %>%
+      arrange(desc(n_methods), taxon)
+    
+    if(nrow(multi_method) > 0) {
+      datatable(multi_method, 
+                caption = "Taxa identified by multiple methods",
+                options = list(pageLength = 10))
+    }
+  }
+}
+```
+
+# Heatmap of Top Differential Taxa
+
+```{r heatmap}
+# Get top differential taxa (combining all methods)
+if(exists("wilcoxon_results")) {
+  top_taxa_combined <- bind_rows(
+    deseq2_results %>% filter(significant) %>% transmute(taxon_name, analysis_method = "DESeq2", score = padj),
+    aldex2_results %>% filter(significant) %>% transmute(taxon_name, analysis_method = "ALDEx2", score = wi.eBH),
+    wilcoxon_results %>% filter(significant) %>% transmute(taxon_name, analysis_method = "Wilcoxon", score = padj)
+  ) %>%
+    group_by(taxon_name) %>%
+    summarise(min_score = min(score), n_methods = n(), .groups = "drop") %>%
+    arrange(desc(n_methods), min_score) %>%
+    head(20) %>%
+    pull(taxon_name)
+} else {
+  top_taxa_combined <- deseq2_results %>% 
+    filter(significant) %>% 
+    arrange(padj) %>% 
+    head(20) %>% 
+    pull(taxon_name)
+}
+
+if(length(top_taxa_combined) > 0) {
+  # Get abundance data for top taxa
+  top_taxa_rows <- rownames(abundance_gut_filtered)[
+    apply(abundance_gut_filtered, 1, function(x) {
+      tax_parts <- str_split(rownames(abundance_gut_filtered)[1], ";")[[1]]
+      genus_clean <- str_replace(tax_parts[7], ".*;", "")
+      species_clean <- str_replace(tax_parts[8], ".*\\s", "")
+      taxon_name <- paste(genus_clean, species_clean)
+      taxon_name %in% top_taxa_combined
+    })
+  ]
+  
+  if(length(top_taxa_rows) == 0) {
+    # Alternative approach: match by parsing each row
+    matching_rows <- c()
+    for(i in 1:nrow(abundance_gut_filtered)) {
+      tax_parts <- str_split(rownames(abundance_gut_filtered)[i], ";")[[1]]
+      if(length(tax_parts) >= 8) {
+        genus_clean <- str_replace(tax_parts[7], ".*;", "")
+        species_clean <- str_replace(tax_parts[8], ".*\\s", "")
+        taxon_name <- paste(genus_clean, species_clean)
+        if(taxon_name %in% top_taxa_combined) {
+          matching_rows <- c(matching_rows, i)
+        }
+      }
+    }
+    top_taxa_rows <- rownames(abundance_gut_filtered)[matching_rows]
+  }
+  
+  if(length(top_taxa_rows) > 0) {
+    heatmap_data <- abundance_gut_filtered[top_taxa_rows, , drop = FALSE]
+    
+    # Log transform for visualization
+    heatmap_data_log <- log10(heatmap_data + 1)
+    
+    # Create annotation for samples
+    annotation_col <- data.frame(
+      age_group = metadata_filtered$age_group,
+      row.names = metadata_filtered$sample_id
+    )
+    
+    # Colors
+    ann_colors <- list(
+      age_group = c("young" = "#2E8B57", "old" = "#CD853F")
+    )
+    
+    # Create heatmap
+    pheatmap(heatmap_data_log,
+             annotation_col = annotation_col,
+             annotation_colors = ann_colors,
+             scale = "row",
+             clustering_distance_rows = "euclidean",
+             clustering_distance_cols = "euclidean",
+             color = colorRampPalette(rev(brewer.pal(11, "RdYlBu")))(100),
+             main = "Top Differentially Abundant Taxa\n(Row Z-scores of log10(abundance+1))",
+             fontsize = 8,
+             fontsize_row = 6,
+             show_colnames = TRUE)
+  }
+}
+```
+
+# Individual Taxon Boxplots
+
+```{r individual-boxplots}
+# Show boxplots for top 6 differential taxa
+if(length(top_taxa_combined) > 0) {
+  # Get the first 6 taxa for detailed plots
+  plot_taxa <- head(top_taxa_combined, 6)
+  
+  # Create abundance data for plotting
+  plot_data <- list()
+  
+  for(taxon in plot_taxa) {
+    # Find matching row
+    matching_row <- NULL
+    for(i in 1:nrow(abundance_gut_filtered)) {
+      tax_parts <- str_split(rownames(abundance_gut_filtered)[i], ";")[[1]]
+      if(length(tax_parts) >= 8) {
+        genus_clean <- str_replace(tax_parts[7], ".*;", "")
+        species_clean <- str_replace(tax_parts[8], ".*\\s", "")
+        taxon_name <- paste(genus_clean, species_clean)
+        if(taxon_name == taxon) {
+          matching_row <- i
+          break
+        }
+      }
+    }
+    
+    if(!is.null(matching_row)) {
+      taxon_data <- data.frame(
+        sample_id = colnames(abundance_gut_filtered),
+        abundance = abundance_gut_filtered[matching_row, ],
+        taxon = taxon
+      ) %>%
+        left_join(metadata_filtered %>% select(sample_id, age_group, group), by = "sample_id")
+      
+      plot_data[[length(plot_data) + 1]] <- taxon_data
+    }
+  }
+  
+  if(length(plot_data) > 0) {
+    combined_plot_data <- bind_rows(plot_data)
+    
+    p_boxplots <- ggplot(combined_plot_data, aes(x = age_group, y = abundance + 1, fill = age_group)) +
+      geom_boxplot(alpha = 0.7) +
+      geom_jitter(aes(color = group), width = 0.2, size = 2) +
+      facet_wrap(~taxon, scales = "free_y", ncol = 3) +
+      scale_fill_manual(values = c("young" = "#2E8B57", "old" = "#CD853F")) +
+      scale_color_viridis_d() +
+      scale_y_log10() +
+      theme_minimal() +
+      theme(
+        axis.text.x = element_text(angle = 45, hjust = 1),
+        strip.text = element_text(size = 8),
+        legend.position = "bottom"
+      ) +
+      labs(title = "Top Differentially Abundant Taxa by Age Group",
+           x = "Age Group", 
+           y = "Abundance + 1 (log scale)",
+           fill = "Age Group", 
+           color = "Student Group")
+    
+    print(p_boxplots)
+  }
+}
+```
+
+# Summary and Conclusions
+
+## Key Findings
+
+```{r summary-findings}
+# Summary statistics
+summary_stats <- data.frame(
+  Metric = c(
+    "Total taxa analyzed",
+    "DESeq2 significant (FDR < 0.05)",
+    "ALDEx2 significant (FDR < 0.05)",
+    "Wilcoxon significant (FDR < 0.05)",
+    "Consensus taxa (≥2 methods)",
+    "High confidence taxa (all methods)"
+  ),
+  Value = c(
+    nrow(deseq2_results),
+    sum(deseq2_results$significant, na.rm = TRUE),
+    sum(aldex2_results$significant, na.rm = TRUE),
+    if(exists("wilcoxon_results")) sum(wilcoxon_results$significant, na.rm = TRUE) else 0,
+    if(exists("comparison_matrix")) sum(comparison_matrix$two_methods) else 0,
+    if(exists("comparison_matrix")) sum(comparison_matrix$all_methods) else 0
+  )
+)
+
+kable(summary_stats, caption = "Differential Abundance Analysis Summary")
+```
+
+## Methodological Notes
+
+**DESeq2:** Best for studies with sufficient sample sizes and when total abundance is relatively stable. Assumes negative binomial distribution.
+
+**ALDEx2:** Accounts for compositional nature of microbiome data using centered log-ratio transformations. More conservative but provides effect sizes.
+
+**Wilcoxon:** Non-parametric test that doesn't make distributional assumptions. Good for exploratory analysis but limited statistical power.
+
+**Recommendations:**
+- Focus on taxa identified by multiple methods for highest confidence
+- Consider effect sizes, not just statistical significance
+- Validate findings with independent samples when possible
+
+---
+
+**Analysis completed on:** `r Sys.Date()`  
+**Statistical significance threshold:** FDR < 0.05  
+**Methods used:** DESeq2, ALDEx2, Wilcoxon rank-sum test

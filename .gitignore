@@ -1,0 +1,101 @@
+# Large data files
+*.fastq
+*.fastq.gz
+*.fq
+*.fq.gz
+*.bam
+*.sam
+*.cram
+data/
+store_dir
+# Large reference files
+*.fna
+*.fna.gz
+*.fasta
+*.fasta.gz
+*.fa
+*.fa.gz
+
+# Large output files
+*.tsv
+*.csv
+*.txt
+*.log
+
+# Kraken2/Bracken databases
+*.k2d
+*.kdb
+*.bracken
+
+# Nextflow work directory
+work/
+.nextflow/
+.nextflow.log*
+
+# R temporary files
+.Rhistory
+.RData
+.Ruserdata
+*.Rproj
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temporary files
+*.tmp
+*.temp
+*~
+
+# But allow these specific files
+!*.html
+!*.md
+!*.qmd
+!*.yml
+!*.yaml
+!*.json
+!*.css
+!*.js
+!*.png
+!*.jpg
+!*.jpeg
+!*.gif
+!*.svg
+!*.pdf
+
+# Allow specific result files we want to keep
+!results/**/*.html
+!docs/**/*.html
+!scripts/**/*.html
+
+# But ignore large data in results
+results/**/*.fastq*
+results/**/*.bam
+results/**/*.sam
+results/**/*.fna*
+results/**/*.fasta*
+
+# Ignore cache and files folders under scripts
+scripts/*_cache/
+scripts/*_files/
+
+# Keep samplesheets and configs
+!samplesheets/*.csv
+!*.config
+!nextflow.config

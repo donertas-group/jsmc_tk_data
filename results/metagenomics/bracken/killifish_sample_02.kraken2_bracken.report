@@ -1,0 +1,43 @@
+name	taxonomy_id	taxonomy_lvl	kraken_assigned_reads	added_reads	new_est_reads	fraction_total_reads
+Photobacterium leiognathi	553611	S	40	31	71	0.31278
+Vibrio casei	673372	S	1	4	5	0.02203
+Halomonas sp. XH26	2557993	S	1	0	1	0.00441
+Halomonas alkaliphila	272774	S	1	0	1	0.00441
+Escherichia coli	562	S	1	12	13	0.05727
+Rhizobium oryzihabitans	2267833	S	19	6	25	0.11013
+Agrobacterium tumefaciens	358	S	7	1	8	0.03524
+Agrobacterium leguminum	2792015	S	2	1	3	0.01322
+Agrobacterium salinitolerans	1183413	S	1	0	1	0.00441
+Aminobacter sp. MSH1	374606	S	1	0	1	0.00441
+Pannonibacter phragmitetus	121719	S	1	0	1	0.00441
+Paracoccus aerodenitrificans	3017781	S	1	0	1	0.00441
+Paracoccus jeotgali	2065379	S	1	0	1	0.00441
+Paracoccus aestuarii	453842	S	1	0	1	0.00441
+Thalassovita gelatinovora	53501	S	1	0	1	0.00441
+Delftia tsuruhatensis	180282	S	3	11	14	0.06167
+Delftia acidovorans	80866	S	1	1	2	0.00881
+Comamonas testosteroni	285	S	2	0	2	0.00881
+Burkholderia stabilis	95485	S	1	0	1	0.00441
+Burkholderia diffusa	488732	S	1	0	1	0.00441
+Burkholderia metallica	488729	S	1	0	1	0.00441
+Burkholderia mayonis	1385591	S	1	0	1	0.00441
+Achromobacter denitrificans	32002	S	1	0	1	0.00441
+Achromobacter pestifer	1353889	S	1	2	3	0.01322
+Vagococcus fluvialis	2738	S	6	0	6	0.02643
+Vagococcus hydrophili	2714947	S	3	0	3	0.01322
+Vagococcus carniphilus	218144	S	2	0	2	0.00881
+Vagococcus coleopterorum	2714946	S	1	0	1	0.00441
+Enterococcus faecium	1352	S	1	3	4	0.01762
+Lactococcus garvieae	1363	S	2	0	2	0.00881
+Streptococcus parauberis	1348	S	1	0	1	0.00441
+Lactobacillus acidophilus	1579	S	1	0	1	0.00441
+Glutamicibacter arilaitensis	256701	S	3	1	4	0.01762
+Ornithinimicrobium ciconiae	2594265	S	2	0	2	0.00881
+Leucobacter coleopterorum	2714933	S	1	0	1	0.00441
+Rhodococcus erythropolis	1833	S	1	3	4	0.01762
+Rhodococcus sp. MTM3W5.2	1805827	S	1	0	1	0.00441
+Cutibacterium acnes	1747	S	1	0	1	0.00441
+Streptomyces paludis	2282738	S	1	0	1	0.00441
+Nonomuraea sp. ATCC 55076	1909395	S	1	0	1	0.00441
+Homo sapiens	9606	S	17	0	17	0.07489
+Halomarina sp. BND7	2961599	S	1	0	1	0.00441
