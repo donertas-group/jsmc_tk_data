@@ -95,6 +95,17 @@ results/**/*.fasta*
 scripts/*_cache/
 scripts/*_files/
 
+# Ignore specific Rmd files and their generated reports
+scripts/05-killifish_sample_EDA.Rmd
+scripts/06-diversity_analysis.Rmd
+scripts/07-differential_abundance.Rmd
+scripts/05-killifish_sample_EDA.html
+scripts/06-diversity_analysis.html
+scripts/07-differential_abundance.html
+results/reports/05-killifish_sample_EDA.html
+results/reports/06-diversity_analysis.html
+results/reports/07-differential_abundance.html
+
 # Keep samplesheets and configs
 !samplesheets/*.csv
 !*.config
